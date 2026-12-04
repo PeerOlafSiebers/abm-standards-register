@@ -1,10 +1,10 @@
 """Validate data/register.csv. Exit 1 on errors. Emits GitHub annotations in CI.
 Usage: python scripts/validate.py [path/to/register.csv]"""
-import datetime, os, re, sys
+import csv, datetime, os, re, sys
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from common import DATA, GUIDANCE, REQUIRED, VOCAB, read_rows
+from common import DATA, GUIDANCE, REQUIRED, ROOT, VOCAB, read_rows
 
 MOJIBAKE = re.compile(r'Ã.|â€|Â\s')
 TEXT_COLS = ['Short Name', 'Full Name', 'Description', 'Reference (full)', 'Explicit Exclusions / Scope Limits']
@@ -53,6 +53,10 @@ def validate(path=DATA):
         elif not url.startswith(('http://', 'https://')): add('error', i, f'URL must start with http(s)://: {url[:40]!r}')
         if not re.search(r'https?://', r.get('Reference (full)') or ''): add('warning', i, 'full reference has no DOI/URL')
         if not re.match(r'\d', (r.get('Citations (count)') or '').strip()): add('warning', i, 'no citation count')
+        elif not (r.get('Citation Source & Date') or '').strip() or (r.get('Citation Source & Date') or '').lower().startswith(('not retrieved', 'count source')):
+            add('warning', i, 'citation count has no recorded source or date')
+        if (r.get('GenAI / LLM Status') or '').startswith('Pre-dates') and y.isdigit() and int(y) >= 2023:
+            add('warning', i, f'status says "Pre-dates GenAI" but first published {y}')
         for ref in set(re.findall(r'SR-\d{3}', r.get('Relationship to Other Entries') or '')):
             if ref not in known: add('error', i, f'relationship points to unknown entry {ref}')
     if Path(path) == DATA and GUIDANCE.exists():
@@ -60,12 +64,27 @@ def validate(path=DATA):
     return issues
 
 
+def line_numbers(path):
+    """ID -> first line of its row in the CSV (rows can span several lines), for GitHub annotations."""
+    out, prev = {}, 0
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        rd = csv.reader(f)
+        for row in rd:
+            if row and re.fullmatch(r'SR-\d{3}', row[0].strip()): out.setdefault(row[0].strip(), prev + 1)
+            prev = rd.line_num
+    return out
+
+
 def main(argv):
     path = Path(argv[1]) if len(argv) > 1 else DATA
     issues = validate(path)
     ci = os.environ.get('GITHUB_ACTIONS') == 'true'
+    lines = line_numbers(path) if ci else {}
+    rel = Path(os.path.relpath(path, ROOT)).as_posix()
     for lvl, i, m in issues:
-        print(f'::{lvl} file={path.name}::{i}: {m}' if ci else f'{lvl.upper():8} {i:8} {m}')
+        if not ci: print(f'{lvl.upper():8} {i:8} {m}')
+        elif m.startswith('guidance.json'): print(f'::{lvl} file=data/guidance.json::{i}: {m}')
+        else: print(f'::{lvl} file={rel}' + (f',line={lines[i]}' if i in lines else '') + f'::{i}: {m}')
     _, rows = read_rows(path)
     unver = sum(1 for r in rows if not r['Verification Status'].startswith('Verified'))
     errs = sum(1 for i in issues if i[0] == 'error')

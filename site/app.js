@@ -58,7 +58,7 @@ async function init(){
   $('#ex').onclick=e=>{ if(e.target.tagName==='BUTTON'){ $('#q').value=e.target.textContent; run(); } };
   $('#q').oninput=run; buildFilters(); run();
   $('#h').innerHTML=renderHelp(data.guidance);
-  const h=location.hash.slice(1); if(BY[h]) openCard(h);
+  const h=location.hash.slice(1); if(Object.hasOwn(BY,h)) openCard(h);
   if(META.backend==='minilm') loadMiniLM();
 }
 document.addEventListener('click',e=>{

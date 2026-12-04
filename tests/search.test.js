@@ -14,7 +14,7 @@ test('JS query embedding matches the vectors Python stored (build/browser parity
 test('"ODD" surfaces the ODD (2020) standard near the top', () => assert.ok(ids('ODD', 6).includes('SR-003')));
 test('natural language filters: "mandatory checklist for health"', () => {
   const res = S.rank('mandatory checklist for health', D, { meta }).results;
-  assert.ok(res.length >= 8);
+  assert.ok(res.length >= 5);                                              // hedged "required or encouraged" entries are no longer Required
   assert.ok(res.every(o => o.r.b === 'Required' && (o.r.dom + o.r.other).toLowerCase().includes('health')));
   assert.ok(res.some(o => o.r.id === 'SR-082'));                          // CONSORT
 });
@@ -54,4 +54,10 @@ test('help tab renders every guidance pick (none silently dropped, nothing broke
   const picks = JSON.stringify(g).match(/\["SR-\d{3}"/g).length;
   assert.equal((html.match(/class="lk" data-id=/g) || []).length, picks);
   assert.ok(!/undefined|NaN|\[object/.test(html));
+});
+
+test('filter phrase is removed once only: \"machine-readable schema\" equals \"machine-readable\"', () => assert.equal(ids('machine-readable schema').length, ids('machine-readable').length));
+test('plural query terms match singular text', () => assert.equal(ids('checklists').length, ids('checklist').length));
+test('\"unverified\" filters to unverified entries only', () => {
+  const res = S.rank('unverified', D, { meta }).results; assert.ok(res.length > 0 && res.every(o => o.r.v === 'Unverified'));
 });

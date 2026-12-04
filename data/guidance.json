@@ -37,7 +37,7 @@
      "start": [["SR-014", "Compare two independently built models."]],
      "add": [["SR-012", "See what test evidence the authors should supply."], ["SR-077", "How independent artefact review works."]]},
     {"icon": "🏛️", "title": "I am an editor, funder or society writing a policy",
-     "start": [["SR-073", "Modular journal policy with eight standards."]],
+     "start": [["SR-073", "Modular journal policy (TOP 2025: seven research practices plus verification)."]],
      "add": [["SR-075", "A strict example: replication package required."], ["SR-077", "Badging scheme."], ["SR-016", "Why the ABM community lacks one standard."], ["SR-015", "Proposal for agreeing one."]]}
   ],
   "tasks": [

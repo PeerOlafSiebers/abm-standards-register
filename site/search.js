@@ -6,7 +6,7 @@ const SYN = {validate:['validation','evaluate','verification','calibration'],val
 // field -> [weight, label shown in "matched in"]
 const FIELDS = [['short',10,'name'],['name',6,'title'],['fn',4,'function'],['type',4,'type'],['dom',4,'domain'],['other',3,'domain'],['method',3,'method'],['desc',2,'description'],['excl',1.5,'scope limits'],['life',1.5,'lifecycle'],['rel',1,'relationships'],['ref',1,'reference']];
 // natural-language phrases -> structured filters
-const RULES = [[/\b(mandatory|mandated|required|enforced|binding|compulsory)\b/,'b','Required','binding: required'],[/\b(voluntary)\b/,'b','Voluntary','binding: voluntary'],[/\b(machine[- ]readable|schema|json|yaml)\b/,'m','!No','machine-readable'],[/\b(health|clinical|medical)\b/,'dom','health','domain: health'],[/\b(verified)\b/,'v','Verified','verified only'],[/\b(llm|genai|generative)\b/,'ai','1','GenAI-related']];
+const RULES = [[/\b(mandatory|mandated|required|enforced|binding|compulsory)\b/,'b','Required','binding: required'],[/\b(voluntary)\b/,'b','Voluntary','binding: voluntary'],[/\b(machine[- ]readable|schema|json|yaml)\b/,'m','!No','machine-readable'],[/\b(health|clinical|medical)\b/,'dom','health','domain: health'],[/\b(unverified|not verified)\b/,'v','Unverified','unverified only'],[/\b(verified)\b/,'v','Verified','verified only'],[/\b(llm|genai|generative)\b/,'ai','1','GenAI-related']];
 
 // --- must stay identical to stem/tokenize/doc_text in scripts/build.py ---
 function stem(w){ if(w.length>4&&w.endsWith('ies')) return w.slice(0,-3)+'y'; if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')) return w.slice(0,-1); return w; }
@@ -29,17 +29,17 @@ function cosine(a,b){ let s=0; for(let i=0;i<a.length;i++) s+=a[i]*b[i]; return 
 
 function parse(q){
   let t=q.toLowerCase(); const f=[];
-  RULES.forEach(([re,k,v,l])=>{ if(re.test(t)){ f.push({k,v,l}); t=t.replace(re,' '); } });
+  RULES.forEach(([re,k,v,l])=>{ if(re.test(t)){ f.push({k,v,l}); t=t.replace(new RegExp(re.source,'g'),' '); } });
   return {f, terms:t.split(/[^a-z0-9+]+/).filter(w=>w.length>1&&!STOP.has(w))};
 }
 function pass(r,x){
-  return x.f.every(({k,v})=> k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v==='Verified' : r.genai.indexOf('Pre-dates')!==0);
+  return x.f.every(({k,v})=> k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : r.genai.indexOf('Pre-dates')!==0);
 }
 function kwScore(r,terms){
   let s=0, all=true; const hit=new Set();
   for(const t of terms){
     let best=0;
-    for(const [w,wt] of [[t,1],...(SYN[t]||[]).map(x=>[x,.6])]){
+    for(const [w,wt] of [[t,1],...(stem(t)!==t?[[stem(t),1]]:[]),...(SYN[t]||SYN[stem(t)]||[]).map(x=>[x,.6])]){
       const re=new RegExp('\\b'+w.replace(/[+]/g,'\\+'));
       for(const [k,fw,lab] of FIELDS) if(re.test(r._f[k])){ best=Math.max(best,fw*wt); hit.add(lab); }
     }

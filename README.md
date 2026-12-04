@@ -1,5 +1,7 @@
 # ABM Documentation Standards Register
 
+**Unverified prototype, developed with support from Claude (Anthropic).**
+
 Searchable "standard cards" for the documentation, transparency and reproducibility standards register.
 `data/register.csv` is the single source of truth; everything else is generated from it.
 

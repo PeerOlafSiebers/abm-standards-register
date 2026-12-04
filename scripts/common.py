@@ -32,6 +32,7 @@ def read_rows(path=DATA):
 
 
 def binding_class(t):
+    if re.match(r'(?i)^required or (strongly )?encouraged', t): return 'Encouraged'
     if re.match(r'(?i)^(mandatory|mandated|required|effectively (mandatory|required))', t): return 'Required'
     if re.match(r'(?i)^encouraged', t): return 'Encouraged'
     if re.match(r'(?i)^voluntary', t): return 'Voluntary'
