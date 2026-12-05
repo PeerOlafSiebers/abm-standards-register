@@ -42,7 +42,7 @@ test('every card renders cleanly (no undefined/NaN/broken links)', () => {
     const h = card(r);
     assert.ok(h.includes(r.id), r.id);
     assert.ok(!/undefined|NaN|\[object|href="n\/a/.test(h), `${r.id} has a rendering glitch`);
-    if (!r.url) assert.ok(!h.includes('Canonical resource'), `${r.id} shows a link it does not have`);
+    if (!r.url) assert.ok(!h.includes('Open the standard'), `${r.id} shows a link it does not have`);
   }
 });
 
@@ -77,4 +77,21 @@ test('guidance routes are short, ordered and every step declares how to choose',
   const seps = g.routes.flatMap(r => r.steps).filter(x => x.mode === 'one').reduce((n, x) => n + x.picks.length - 1, 0) + g.jobs.filter(x => x.mode === 'one').reduce((n, x) => n + x.picks.length - 1, 0);
   assert.equal((html.match(/class="or"/g) || []).length, seps);  // alternatives are visibly separated by "or"
   assert.equal((html.match(/class="why"/g) || []).length, (html.match(/class="op"/g) || []).length);  // every option carries its own description
+});
+
+test('card: primary link in the header, calm unverified note, no placeholder box', () => {
+  const ctx = vm.createContext({ D, BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  const card = vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8') + ';card', ctx);
+  for (const r of D) {
+    const h = card(r);
+    assert.ok(h.indexOf('Open the standard') < h.indexOf('class="cb"') || !r.url, r.id);   // action sits in the header, above the body
+    assert.ok(!h.includes('Placeholder'), `${r.id} shows the TODO placeholder`);
+    assert.ok(!h.includes('class="bd Voluntary"'), `${r.id} shows a Voluntary badge`);
+    assert.equal(h.includes('class="bd Required"') || h.includes('class="bd Encouraged"'), r.b === 'Required' || r.b === 'Encouraged', r.id);
+    assert.ok(h.includes('Related standards') === (/SR-\d{3}/.test(r.rel) || h.includes('Similar')), r.id);
+    assert.ok(!h.includes('More like this') && !/<p>[^<]*SR-\d{3}/.test(h.split('Related standards')[1] || ''), `${r.id} shows raw IDs in the related text`);
+    assert.ok(h.indexOf('More details') > 0 && h.indexOf('More details') < h.indexOf('Method focus') && h.indexOf('Key facts') < h.indexOf('More details'), r.id);
+    assert.ok(h.includes('How to cite this standard') && h.includes('data-copyref'), r.id);
+    if (r.v === 'Unverified') assert.ok(h.includes('Not independently verified yet') && !h.includes('⚠'), r.id);
+  }
 });

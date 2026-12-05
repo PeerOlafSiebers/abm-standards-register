@@ -63,6 +63,10 @@ async function init(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-id]'); if(b) openCard(b.dataset.id);
+  const cp=e.target.closest('[data-copy],[data-copyref]');
+  if(cp){ const text=cp.dataset.copyref?BY[cp.dataset.copyref].ref:location.href.split('#')[0]+'#'+cp.dataset.copy, label=cp.dataset.t||(cp.dataset.t=cp.textContent),
+      done=m=>{ cp.textContent=m; setTimeout(()=>cp.textContent=label,1500); };
+    (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>done(cp.dataset.copyref?'Citation copied':'Link copied'),()=>done('Copy failed')); }
   const t=e.target.closest('.tab');
   if(t){ document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t)); ['b','h'].forEach(k=>$('#'+k).hidden=t.dataset.t!==k); }
   const g=e.target.closest('[data-go]'); if(g) document.getElementById(g.dataset.go).scrollIntoView({behavior:'smooth'});
