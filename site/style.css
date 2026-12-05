@@ -79,3 +79,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 .xw{position:sticky;top:0;height:0;z-index:3}
 .cb.one{display:block}
 .cm a,.ft2 a{color:var(--a)}.cm a:hover,.ft2 a:hover{text-decoration:none;border-bottom:1px solid var(--a)}
+.lead3{max-width:78ch;line-height:1.5}.lead3 a{color:var(--a);white-space:nowrap}

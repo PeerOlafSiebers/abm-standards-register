@@ -41,8 +41,8 @@ async function loadMiniLM(){
     const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
     const ex=await pipeline('feature-extraction','Xenova/all-MiniLM-L6-v2');
     qvecFn=async q=>Array.from((await ex(q,{pooling:'mean',normalize:true})).data);
-    $('#mode').textContent='keyword + semantic (MiniLM)'; run();
-  }catch(e){ console.warn('semantic model unavailable; keyword only',e); $('#mode').textContent='keyword only (model failed to load)'; }
+    run();
+  }catch(e){ console.warn('semantic model unavailable; keyword only',e); }
 }
 
 function setTheme(t){
@@ -56,8 +56,6 @@ async function init(){
   setTheme(saved);
   const data=window.__DATA__||await (await fetch('data/standards.json')).json();
   META=data.meta; D=prepare(data.records); BY=Object.fromEntries(D.map(r=>[r.id,r]));
-  $('#n').textContent=D.length;
-  $('#mode').textContent={lsa:'keyword + semantic (LSA)',minilm:'keyword (loading semantic model…)',none:'keyword only'}[META.backend]||'keyword';
   $('#ex').innerHTML=EXAMPLES.map(s=>`<button>${s}</button>`).join('');
   $('#ex').onclick=e=>{ if(e.target.tagName==='BUTTON'){ $('#q').value=e.target.textContent; run(); } };
   $('#q').oninput=run; buildFilters(); run();
