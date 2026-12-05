@@ -26,7 +26,7 @@ async function run(){
 }
 
 function openCard(id){
-  $('#dc').innerHTML=card(BY[id]); $('#dlg').showModal(); $('#dlg').scrollTop=0;
+  $('#dc').innerHTML=card(BY[id]); $('#dlg').showModal(); $('#dsc').scrollTop=0;
   try{ history.replaceState(null,'','#'+id); }catch(e){}
 }
 
@@ -73,5 +73,5 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('[data-th]'); if(th) setTheme(th.dataset.th);
 });
 $('#cl').onclick=()=>$('#dlg').close();
-$('#dlg').addEventListener('click',e=>{ if(e.target===$('#dlg')) $('#dlg').close(); });
+$('#dlg').addEventListener('click',e=>{ const r=$('#dlg').getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) $('#dlg').close(); });  // backdrop click only
 init();

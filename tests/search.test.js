@@ -91,6 +91,7 @@ test('card: primary link in the header, calm unverified note, no placeholder box
     assert.ok(h.includes('Related standards') === (/SR-\d{3}/.test(r.rel) || h.includes('Similar')), r.id);
     assert.ok(!h.includes('More like this') && !/<p>[^<]*SR-\d{3}/.test(h.split('Related standards')[1] || ''), `${r.id} shows raw IDs in the related text`);
     assert.ok(h.indexOf('More details') > 0 && h.indexOf('More details') < h.indexOf('Method focus') && h.indexOf('Key facts') < h.indexOf('More details'), r.id);
+    assert.ok(!/(\S+) \(\1\)/.test((h.split('Related standards')[1] || '').split('</p>')[0]), `${r.id} repeats a name in the related text`);
     assert.ok(h.includes('How to cite this standard') && h.includes('data-copyref'), r.id);
     if (r.v === 'Unverified') assert.ok(h.includes('Not independently verified yet') && !h.includes('⚠'), r.id);
   }
