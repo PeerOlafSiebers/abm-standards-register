@@ -73,5 +73,6 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('[data-th]'); if(th) setTheme(th.dataset.th);
 });
 $('#cl').onclick=()=>$('#dlg').close();
+if(typeof suggestUrl==='function'){ const f=suggestUrl(), g=issueUrl(); $('#fb').innerHTML=[f&&`<a href="${esc(f)}" target="_blank" rel="noopener">Suggest a change or send a message</a>`, g&&`<a href="${esc(g)}" target="_blank" rel="noopener">${f?'or open a GitHub issue':'Open a GitHub issue'}</a>`].filter(Boolean).join(' · '); }
 $('#dlg').addEventListener('click',e=>{ const r=$('#dlg').getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) $('#dlg').close(); });  // backdrop click only
 init();

@@ -40,6 +40,9 @@ natural-language filters ("mandatory", "machine-readable", "health"), fused with
   try it locally and watch the console. If the model fails to load the site falls back to keyword search.
 - The test marked TODO in `tests/search.test.js` is the paraphrase case the neural backend should fix.
 
+## Feedback links
+Cards and the page footer link to a Google Form (no sign-in) and to GitHub issues. Edit `site/config.js`: paste the form's `viewform` link into `formUrl` and the prefill field ids into `entry`. While `formUrl` is empty, only the GitHub link shows.
+
 ## Deploy
 Repo Settings → Pages → Source: **GitHub Actions**. Pushing to `main` validates, tests, builds and publishes.
 For a citable DOI per release, enable the GitHub–Zenodo integration and add a `CITATION.cff` and licence (your choice).

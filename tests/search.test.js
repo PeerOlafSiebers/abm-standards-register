@@ -96,3 +96,13 @@ test('card: primary link in the header, calm unverified note, no placeholder box
     if (r.v === 'Unverified') assert.ok(h.includes('Not independently verified yet') && !h.includes('⚠'), r.id);
   }
 });
+
+test('feedback links: GitHub issue by default, Google Form prefilled once configured', () => {
+  const src = fs.readFileSync(path.join(root, 'site/config.js'), 'utf8');
+  const run = extra => vm.runInContext(src + extra + ';[suggestUrl(R), issueUrl(R), suggestUrl()]', vm.createContext({ R: { id: 'SR-003', short: 'ODD (2020)' } }));
+  const [f0, g0] = run('');
+  assert.equal(f0, ''); assert.ok(g0.includes('issues/new?title=Edit%20suggestion%3A%20SR-003'));
+  const [f1, , f2] = run(";FEEDBACK.formUrl='https://docs.google.com/forms/d/e/X/viewform';FEEDBACK.entry.about='entry.111'");
+  assert.ok(f1.startsWith('https://docs.google.com/forms/d/e/X/viewform?usp=pp_url&entry.111=SR-003%20ODD%20(2020)'));
+  assert.equal(f2, 'https://docs.google.com/forms/d/e/X/viewform?usp=pp_url');
+});
