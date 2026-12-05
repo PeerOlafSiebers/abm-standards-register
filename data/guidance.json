@@ -9,7 +9,6 @@
     {
       "icon": "📝",
       "title": "My first ABM paper (social or ecological science)",
-      "open": true,
       "note": "Short on time? Do steps 1 and 3 only.",
       "steps": [
         {
@@ -24,7 +23,7 @@
           "extra": [
             [
               "SR-004",
-              "If how agents make decisions is central."
+              "Extends ODD. Use it if how agents make decisions is central."
             ],
             [
               "SR-011",

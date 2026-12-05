@@ -74,4 +74,7 @@ test('guidance routes are short, ordered and every step declares how to choose',
   vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8'), ctx);
   const html = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';renderHelp', ctx)(g);
   assert.ok(html.includes('Choose one') && html.includes('Do in this order') && html.includes('not yet independently verified'));
+  const seps = g.routes.flatMap(r => r.steps).filter(x => x.mode === 'one').reduce((n, x) => n + x.picks.length - 1, 0) + g.jobs.filter(x => x.mode === 'one').reduce((n, x) => n + x.picks.length - 1, 0);
+  assert.equal((html.match(/class="or"/g) || []).length, seps);  // alternatives are visibly separated by "or"
+  assert.equal((html.match(/class="why"/g) || []).length, (html.match(/class="op"/g) || []).length);  // every option carries its own description
 });
