@@ -97,12 +97,20 @@ test('card: primary link in the header, calm unverified note, no placeholder box
   }
 });
 
-test('feedback links: GitHub issue by default, Google Form prefilled once configured', () => {
+test('feedback links: GitHub issue when no form is set, Google Form prefilled once set (independent of the real config)', () => {
   const src = fs.readFileSync(path.join(root, 'site/config.js'), 'utf8');
   const run = extra => vm.runInContext(src + extra + ';[suggestUrl(R), issueUrl(R), suggestUrl()]', vm.createContext({ R: { id: 'SR-003', short: 'ODD (2020)' } }));
-  const [f0, g0] = run('');
+  const [f0, g0] = run(";FEEDBACK.formUrl='';FEEDBACK.entry={about:'',kind:''}");
   assert.equal(f0, ''); assert.ok(g0.includes('issues/new?title=Edit%20suggestion%3A%20SR-003'));
-  const [f1, , f2] = run(";FEEDBACK.formUrl='https://docs.google.com/forms/d/e/X/viewform';FEEDBACK.entry.about='entry.111'");
+  const [f1, , f2] = run(";FEEDBACK.formUrl='https://docs.google.com/forms/d/e/X/viewform';FEEDBACK.entry={about:'entry.111',kind:''}");
   assert.ok(f1.startsWith('https://docs.google.com/forms/d/e/X/viewform?usp=pp_url&entry.111=SR-003%20ODD%20(2020)'));
   assert.equal(f2, 'https://docs.google.com/forms/d/e/X/viewform?usp=pp_url');
+});
+
+test('config.js as committed is well-formed (form link and prefill ids, or empty)', () => {
+  const c = vm.createContext({}); vm.runInContext(fs.readFileSync(path.join(root, 'site/config.js'), 'utf8') + ';this.F=FEEDBACK', c);
+  const F = c.F;
+  assert.ok(F.formUrl === '' || /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(F.formUrl), 'formUrl must be the responder link ending in /viewform');
+  for (const k of ['about', 'kind']) assert.ok(F.entry[k] === '' || /^entry\.\d+$/.test(F.entry[k]), `entry.${k} must look like entry.123456789`);
+  assert.ok(!F.entry.kind || F.kindCorrect, 'kindCorrect needed when a type id is set');
 });
