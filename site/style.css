@@ -36,7 +36,7 @@ h1{font-size:22px;margin:0 0 2px}.sub{color:var(--m);margin:0 0 16px}
 .ref{background:var(--s2);border-radius:8px;padding:10px;font-size:13px;overflow-wrap:anywhere}
 .sim{display:flex;flex-wrap:wrap;gap:6px}
 dialog{border:0;padding:0;border-radius:14px;width:min(1000px,96vw);max-height:92vh;overflow:hidden;position:relative;background:var(--bg);color:var(--t)}dialog::backdrop{background:#0008}
-.x{position:absolute;top:26px;right:34px;z-index:3;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--b);background:var(--s);color:var(--m);font:inherit;font-size:14px;line-height:1;cursor:pointer}.x:hover{border-color:var(--a);color:var(--a)}
+.x{position:absolute;top:12px;right:28px;z-index:3;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--b);background:var(--s);color:var(--m);font:inherit;font-size:14px;line-height:1;cursor:pointer}.x:hover{border-color:var(--a);color:var(--a)}
 .ft2{color:var(--m);font-size:12.5px;margin-top:28px}
 .via{font-size:11px;color:var(--a);margin-top:2px}
 
@@ -76,3 +76,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 .chh{padding-right:40px}
 #dsc:focus{outline:none}
 .sl{margin-left:10px;font-size:13px;color:var(--a)}.ft2 a{color:var(--a)}
+.xw{position:sticky;top:0;height:0;z-index:3}
