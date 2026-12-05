@@ -2,8 +2,8 @@
 // Google Form setup: create the form, open "Get pre-filled link", fill the fields with any text, then copy
 // the field ids (entry.123456789) from the generated link into `entry` below.
 const FEEDBACK = {
-  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeSLnMWi5IRf9V17-BqfB_tn7cfhbOfeeq5PGGGR0yeUbZTmw/viewform',                                   // e.g. https://docs.google.com/forms/d/e/XXXXXXXX/viewform
-  entry: { about: 'entry.770532630', kind: 'entry.1468463175' },                // e.g. { about: 'entry.123456789', kind: 'entry.987654321' }
+  formUrl: '',                                   // e.g. https://docs.google.com/forms/d/e/XXXXXXXX/viewform
+  entry: { about: '', kind: '' },                // e.g. { about: 'entry.123456789', kind: 'entry.987654321' }
   kindCorrect: 'Correct an entry',               // must match the form's multiple-choice option text exactly
   issuesUrl: 'https://github.com/peerolafsiebers/abm-standards-register/issues/new'
 };
