@@ -12,7 +12,7 @@ function renderHelp(g){
   const opts=(list,m)=>{ const h=list.map((p,i)=>opt(p,m==='seq'?i+1:0)).filter(Boolean); return `<div class="opg">${h.join(m==='one'?'<div class="or">or</div>':'')}</div>`; };
   const step=s=>`<li><div class="sh"><b>${esc(s.title)}</b>${mode(s.mode)}${s.optional?'<span class="md opt">Optional</span>':''}</div>${opts(s.picks,s.mode)}${s.extra&&s.extra.length?`<div class="gl">Also, if it applies</div>${opts(s.extra,'each')}`:''}</li>`;
   const route=r=>`<details class="rt"${r.open?' open':''}><summary><span class="ti"><span>${r.icon||''}</span> ${esc(r.title)}<span class="n">${r.steps.length} ${r.steps.length===1?'step':'steps'}</span></span><span class="flow">${r.steps.map(s=>esc(s.title)).join(' › ')}</span></summary><ol class="stp">${r.steps.map(step).join('')}</ol>${r.note?`<p class="mt">${esc(r.note)}</p>`:''}</details>`;
-  const job=j=>`<div class="gc"><h3>${esc(j.title)}</h3><p class="mt">${esc(j.ask)}</p><div class="sh">${mode(j.mode)}</div>${opts(j.picks,j.mode)}</div>`;
+  const job=j=>`<details class="rt"><summary><span class="ti">${esc(j.title)} ${mode(j.mode)}<span class="n">${j.picks.length} options</span></span><span class="flow">${esc(j.ask)}</span></summary><div class="jb">${opts(j.picks,j.mode)}</div></details>`;
   const ids=[...new Set(JSON.stringify(g).match(/"SR-\d{3}"/g)||[])].map(s=>s.slice(1,-1)).filter(i=>BY[i]);
   const unv=ids.filter(i=>BY[i].v!=='Verified').length;
   const nav=[['hs-routes','Pick your route'],['hs-jobs','Compare options by job'],['hs-how','Labels and badges']];
@@ -21,6 +21,6 @@ function renderHelp(g){
 <p class="lead">Not sure what to pick? Open the route that fits you and work through its steps in order. Click any name to open its card.</p>
 <div class="callout"><b>${esc(g.rules[0])}</b>${unv?`<span>${unv} of the ${ids.length} standards on this page are not yet independently verified. Check the banner on a card before you cite it.</span>`:''}</div>
 <section class="hs" id="hs-routes"><h2>Pick your route</h2>${g.routes.map(route).join('')}</section>
-<section class="hs" id="hs-jobs"><h2>Compare options by job</h2><p class="mt">Already know the job? These are the standards that compete for it, or that follow each other.</p><div class="gg">${g.jobs.map(job).join('')}</div></section>
+<section class="hs" id="hs-jobs"><h2>Compare options by job</h2><p class="mt">Already know the job? These are the standards that compete for it, or that follow each other.</p>${g.jobs.map(job).join('')}</section>
 <section class="hs" id="hs-how"><h2>Labels and badges</h2><div class="gc"><dl class="lg">${Object.keys(MODE).map(m=>`<dt>${mode(m)}</dt><dd>${MEANS[m]}</dd>`).join('')}<dt><span class="md opt">Optional</span></dt><dd>Skip it if you are short on time.</dd>${legend.map(([b,t])=>`<dt><span class="bd ${b}">${b==='Yes'?'machine-readable':b}</span></dt><dd>${esc(t)}</dd>`).join('')}</dl><p class="mt">A standard with no Required or Encouraged badge is voluntary: good practice that nobody enforces.</p><ol class="rl rl2">${g.rules.slice(1).map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div></section>`;
 }
