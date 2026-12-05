@@ -79,3 +79,14 @@ def test_hedged_binding_is_not_required():
     from common import binding_class
     assert binding_class('Required or encouraged by many journals') == 'Encouraged'
     assert binding_class('Required by most journals') == 'Required'
+
+def test_guidance_overloaded_step_warns():
+    from validate import check_guidance
+    steps = [{'title': 't', 'mode': 'one', 'picks': [['SR-001', 'x']] * 5}]
+    issues = check_guidance({'SR-001'}, '{"routes":[{"title":"r","steps":' + __import__('json').dumps(steps) + '}]}')
+    assert any('more than 4' in i[2] for i in issues)
+
+def test_guidance_real_file_is_short_and_valid():
+    from validate import check_guidance
+    from common import read_rows
+    assert check_guidance({r['ID'] for r in read_rows()[1]}) == []

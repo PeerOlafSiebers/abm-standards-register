@@ -61,3 +61,17 @@ test('plural query terms match singular text', () => assert.equal(ids('checklist
 test('\"unverified\" filters to unverified entries only', () => {
   const res = S.rank('unverified', D, { meta }).results; assert.ok(res.length > 0 && res.every(o => o.r.v === 'Unverified'));
 });
+
+test('guidance routes are short, ordered and every step declares how to choose', () => {
+  const g = data.guidance;
+  assert.ok(g.routes.length >= 5);
+  for (const r of g.routes) {
+    assert.ok(r.steps.length <= 4, r.title);
+    for (const s of r.steps) { assert.ok(['one', 'do', 'seq', 'each'].includes(s.mode), s.title); assert.ok(s.picks.length <= 4, s.title); }
+  }
+  for (const j of g.jobs) assert.ok(['one', 'do', 'seq', 'each'].includes(j.mode) && j.picks.length <= 4, j.title);
+  const ctx = vm.createContext({ BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8'), ctx);
+  const html = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';renderHelp', ctx)(g);
+  assert.ok(html.includes('Choose one') && html.includes('Do in this order') && html.includes('not yet independently verified'));
+});

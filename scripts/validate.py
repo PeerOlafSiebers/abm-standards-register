@@ -1,6 +1,6 @@
 """Validate data/register.csv. Exit 1 on errors. Emits GitHub annotations in CI.
 Usage: python scripts/validate.py [path/to/register.csv]"""
-import csv, datetime, os, re, sys
+import csv, json, datetime, os, re, sys
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -13,7 +13,15 @@ TEXT_COLS = ['Short Name', 'Full Name', 'Description', 'Reference (full)', 'Expl
 def check_guidance(known, text=None):
     """Every SR-### mentioned in data/guidance.json must exist in the register."""
     text = GUIDANCE.read_text(encoding='utf-8') if text is None else text
-    return [('error', ref, 'guidance.json refers to an unknown entry') for ref in sorted(set(re.findall(r'"(SR-\d{3})"', text)) - known)]
+    out = [('error', ref, 'guidance.json refers to an unknown entry') for ref in sorted(set(re.findall(r'"(SR-\d{3})"', text)) - known)]
+    try: g = json.loads(text)
+    except ValueError: return out
+    for r in (g.get('routes', []) if isinstance(g, dict) else []):  # keep the page short enough to follow
+        if len(r['steps']) > 4: out.append(('warning', r['title'], 'guidance.json: route has more than 4 steps'))
+        for st in r['steps']:
+            if len(st['picks']) > 4: out.append(('warning', st['title'], 'guidance.json: step lists more than 4 standards'))
+            if st.get('mode') not in ('one', 'do', 'seq', 'each'): out.append(('error', st['title'], 'guidance.json: step has no valid mode'))
+    return out
 
 
 def validate(path=DATA):
