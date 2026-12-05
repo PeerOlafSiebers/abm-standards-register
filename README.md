@@ -40,6 +40,9 @@ natural-language filters ("mandatory", "machine-readable", "health"), fused with
   try it locally and watch the console. If the model fails to load the site falls back to keyword search.
 - The test marked TODO in `tests/search.test.js` is the paraphrase case the neural backend should fix.
 
+## About, licence and citation
+The About dialog (footer link, or `#about`) is generated from `site/about.js`; edit the `ABOUT` block there to change maintainer, licence or links. Register content and data: CC BY 4.0. `CITATION.cff` gives GitHub's "Cite this repository" button; update `date-released` when you publish a new version.
+
 ## Feedback links
 Cards and the page footer link to a Google Form (no sign-in) and to GitHub issues. Edit `site/config.js`: paste the form's `viewform` link into `formUrl` and the prefill field ids into `entry`. While `formUrl` is empty, only the GitHub link shows.
 

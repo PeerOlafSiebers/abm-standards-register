@@ -25,8 +25,12 @@ async function run(){
   $('#g').innerHTML=results.map(({r,hit,via})=>`<button class="c" data-id="${r.id}"><span class="id">${r.id}</span><h3>${esc(r.short)}</h3><div class="fn">${esc(r.name)}</div><div><span class="bd dom">${esc(r.dom)}</span><span class="bd">${esc(r.fn)}</span><span class="bd ${r.b}">${r.b}</span>${r.m!=='No'?`<span class="bd ${r.m}">machine-readable: ${r.m}</span>`:''}</div>${q&&via?`<div class="via">${via==='semantic'?'semantic match · related meaning, not the same words':'matched in: '+esc(hit.slice(0,4).join(', '))+(via==='keyword + semantic'?' · + semantic':'')}</div>`:''}<div class="ft"><span>${r.year}</span><span>${esc(r.cites||'–')} citations</span><span class="bd ${r.v}">${r.v}</span></div></button>`).join('')||'<p>No matches. Try fewer words or clear the filters.</p>';
 }
 
+function openAbout(){
+  $('#dc').innerHTML=renderAbout({count:D.length,unverified:D.filter(r=>r.v!=='Verified').length,built:META.built}); { if(!$('#dlg').open) $('#dlg').showModal(); } $('#dsc').scrollTop=0;
+  try{ history.replaceState(null,'','#about'); }catch(e){}
+}
 function openCard(id){
-  $('#dc').innerHTML=card(BY[id]); $('#dlg').showModal(); $('#dsc').scrollTop=0;
+  $('#dc').innerHTML=card(BY[id]); { if(!$('#dlg').open) $('#dlg').showModal(); } $('#dsc').scrollTop=0;
   try{ history.replaceState(null,'','#'+id); }catch(e){}
 }
 
@@ -58,10 +62,13 @@ async function init(){
   $('#ex').onclick=e=>{ if(e.target.tagName==='BUTTON'){ $('#q').value=e.target.textContent; run(); } };
   $('#q').oninput=run; buildFilters(); run();
   $('#h').innerHTML=renderHelp(data.guidance);
-  const h=location.hash.slice(1); if(Object.hasOwn(BY,h)) openCard(h);
+  const h=location.hash.slice(1); const fromHash=()=>{ const k=location.hash.slice(1); if(k==='about') openAbout(); else if(Object.hasOwn(BY,k)) openCard(k); };
+  fromHash(); addEventListener('hashchange',fromHash);
   if(META.backend==='minilm') loadMiniLM();
 }
 document.addEventListener('click',e=>{
+  const rv=e.target.closest('[data-reveal]'); if(rv){ e.preventDefault(); revealEmail(rv); }
+  const ab=e.target.closest('[data-about]'); if(ab){ e.preventDefault(); openAbout(); }
   const b=e.target.closest('[data-id]'); if(b) openCard(b.dataset.id);
   const cp=e.target.closest('[data-copy],[data-copyref]');
   if(cp){ const text=cp.dataset.copyref?BY[cp.dataset.copyref].ref:location.href.split('#')[0]+'#'+cp.dataset.copy, label=cp.dataset.t||(cp.dataset.t=cp.textContent),
@@ -73,6 +80,7 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('[data-th]'); if(th) setTheme(th.dataset.th);
 });
 $('#cl').onclick=()=>$('#dlg').close();
-if(typeof suggestUrl==='function'){ const f=suggestUrl(), g=issueUrl(); $('#fb').innerHTML=[f&&`<a href="${esc(f)}" target="_blank" rel="noopener">Suggest a change or send a message</a>`, g&&`<a href="${esc(g)}" target="_blank" rel="noopener">${f?'or open a GitHub issue':'Open a GitHub issue'}</a>`].filter(Boolean).join(' · '); }
+{ const f=typeof suggestUrl==='function'?suggestUrl():'', g=typeof issueUrl==='function'?issueUrl():'';
+  $('#fb').innerHTML=['<a href="#about" data-about>About</a>', f&&`<a href="${esc(f)}" target="_blank" rel="noopener">Suggest a change or send a message</a>`, g&&`<a href="${esc(g)}" target="_blank" rel="noopener">${f?'or open a GitHub issue':'Open a GitHub issue'}</a>`].filter(Boolean).join(' · '); }
 $('#dlg').addEventListener('click',e=>{ const r=$('#dlg').getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) $('#dlg').close(); });  // backdrop click only
 init();

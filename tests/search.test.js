@@ -114,3 +114,22 @@ test('config.js as committed is well-formed (form link and prefill ids, or empty
   for (const k of ['about', 'kind']) assert.ok(F.entry[k] === '' || /^entry\.\d+$/.test(F.entry[k]), `entry.${k} must look like entry.123456789`);
   assert.ok(!F.entry.kind || F.kindCorrect, 'kindCorrect needed when a type id is set');
 });
+
+const ADDR = ['posiebers', 'gmail.com'].join('@');   // built from parts so the address is not stored in clear text in the repo
+test('about dialog: maintainer, licence, citation note and honest verification count', () => {
+  const ctx = vm.createContext({ D, BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  for (const f of ['site/card.js', 'site/config.js', 'site/about.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+  const unv = D.filter(r => r.v !== 'Verified').length;
+  const h = vm.runInContext('renderAbout', ctx)({ count: D.length, unverified: unv, built: '2026-12-05' });
+  for (const s of ['Peer-Olaf Siebers', 'data-reveal', 'creativecommons.org/licenses/by/4.0/legalcode', 'CC BY 4.0', 'Google Scholar does not allow scraping', 'unverified prototype', `${unv} of ${D.length} entries`, '(2026)']) assert.ok(h.includes(s), s);
+  assert.ok(!/undefined|NaN/.test(h));
+  assert.ok(!h.includes(ADDR), 'address must not be in the initial About HTML');
+  const el = { outerHTML: '' }; vm.runInContext('revealEmail', ctx)(el); assert.equal(el.outerHTML, `<a href="mailto:${ADDR}">${ADDR}</a>`);
+  assert.ok(fs.readFileSync(path.join(root, 'site/index.html'), 'utf8').includes('src="about.js"'));
+  const cff = fs.readFileSync(path.join(root, 'CITATION.cff'), 'utf8'); assert.ok(cff.includes('license: CC-BY-4.0') && cff.includes('Siebers'));
+});
+
+test('the maintainer email address is not stored in clear text in any public file', () => {
+  const files = [...fs.readdirSync(path.join(root, 'site')).map(f => 'site/' + f), ...fs.readdirSync(path.join(root, 'data')).map(f => 'data/' + f), 'README.md', 'CITATION.cff'];
+  for (const f of files) assert.ok(!fs.readFileSync(path.join(root, f), 'utf8').includes(ADDR), `${f} contains the address`);
+});

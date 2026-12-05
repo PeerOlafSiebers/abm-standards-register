@@ -77,3 +77,5 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 #dsc:focus{outline:none}
 .sl{margin-left:10px;font-size:13px;color:var(--a)}.ft2 a{color:var(--a)}
 .xw{position:sticky;top:0;height:0;z-index:3}
+.cb.one{display:block}
+.cm a,.ft2 a{color:var(--a)}.cm a:hover,.ft2 a:hover{text-decoration:none;border-bottom:1px solid var(--a)}

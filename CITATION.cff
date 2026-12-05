@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this register, please cite it as below."
+title: "ABM Documentation Standards Register"
+type: dataset
+abstract: "A searchable register of documentation, reporting and reproducibility standards for agent-based modelling and simulation. Prototype: most entries are not yet independently verified."
+authors:
+  - family-names: Siebers
+    given-names: Peer-Olaf
+repository-code: "https://github.com/peerolafsiebers/abm-standards-register"
+url: "https://peerolafsiebers.github.io/abm-standards-register/"
+license: CC-BY-4.0
+date-released: 2026-12-05
+keywords:
+  - agent-based modelling
+  - documentation standards
+  - reporting guidelines
+  - reproducibility
