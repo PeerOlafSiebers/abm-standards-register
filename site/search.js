@@ -29,11 +29,14 @@ function cosine(a,b){ let s=0; for(let i=0;i<a.length;i++) s+=a[i]*b[i]; return 
 
 function parse(q){
   let t=q.toLowerCase(); const f=[];
+  // Register IDs: "SR-012", "sr012", "sr 12", "SR_12" -> exact-ID filter (several IDs are OR-ed)
+  const ids=[]; t=t.replace(/\bsr[\s_-]?0*(\d{1,3})\b/g,(m,n)=>{ ids.push('SR-'+n.padStart(3,'0')); return ' '; });
+  if(ids.length) f.push({k:'id',v:[...new Set(ids)],l:'ID '+[...new Set(ids)].join(', ')});
   RULES.forEach(([re,k,v,l])=>{ if(re.test(t)){ f.push({k,v,l}); t=t.replace(new RegExp(re.source,'g'),' '); } });
   return {f, terms:t.split(/[^a-z0-9+]+/).filter(w=>w.length>1&&!STOP.has(w))};
 }
 function pass(r,x){
-  return x.f.every(({k,v})=> k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : r.genai.indexOf('Pre-dates')!==0);
+  return x.f.every(({k,v})=> k==='id'?v.includes(r.id) : k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : r.genai.indexOf('Pre-dates')!==0);
 }
 function kwScore(r,terms){
   let s=0, all=true; const hit=new Set();

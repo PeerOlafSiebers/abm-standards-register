@@ -133,3 +133,8 @@ test('the maintainer email address is not stored in clear text in any public fil
   const files = [...fs.readdirSync(path.join(root, 'site')).map(f => 'site/' + f), ...fs.readdirSync(path.join(root, 'data')).map(f => 'data/' + f), 'README.md', 'CITATION.cff'];
   for (const f of files) assert.ok(!fs.readFileSync(path.join(root, f), 'utf8').includes(ADDR), `${f} contains the address`);
 });
+test('searching by register ID: "SR-012", "sr012", "sr 12" all find SR-012 only', () => {
+  for (const q of ['SR-012', 'sr-012', 'sr012', 'sr 12', 'SR_12']) assert.deepEqual(ids(q), ['SR-012'], q);
+  assert.deepEqual(ids('sr-012 sr-094').sort(), ['SR-012', 'SR-094']);
+  assert.deepEqual(S.parse('SR-012').terms, []);
+});

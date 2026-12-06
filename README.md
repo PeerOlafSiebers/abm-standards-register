@@ -1,9 +1,11 @@
 # ABM Documentation Standards Register
 
-**Unverified prototype.** Developed with the support of GenAI (Claude Sonnet 5.5 Medium).
+**Developed with the support of GenAI (Claude).**
 
 Searchable "standard cards" for the documentation, transparency and reproducibility standards register.
 `data/register.csv` is the single source of truth; everything else is generated from it.
+
+The register is still under development, and most entries have not yet been verified.
 
 ## Layout
 | Path | What |
@@ -12,7 +14,7 @@ Searchable "standard cards" for the documentation, transparency and reproducibil
 | `data/vocab.json` | Controlled vocabularies enforced by the validator |
 | `scripts/validate.py` | Data rules (IDs, vocab, URLs, relationships, encoding damage) |
 | `scripts/build.py` | CSV → `dist/` (JSON + search vectors + `/standards/SR-###/` stable links) |
-| `site/` | Static front end: `search.js` (ranking), `card.js` (card), `app.js` (UI) |
+| `site/` | Static front end: `search.js` (ranking), `card.js` (card), `app.js` (UI, tabs, dialogs), `help.js` ("Which standard?" tab), `about.js`, `config.js`, `style.css` (themes, layout) |
 | `tests/` | pytest (data + build) and `node --test` (search + cards) |
 
 ## Run and test locally (before pushing anything)
@@ -39,6 +41,9 @@ natural-language filters ("mandatory", "machine-readable", "health"), fused with
   `all-MiniLM-L6-v2` via transformers.js from a CDN to embed queries. **Not exercised in CI** (needs model downloads);
   try it locally and watch the console. If the model fails to load the site falls back to keyword search.
 - The test marked TODO in `tests/search.test.js` is the paraphrase case the neural backend should fix.
+
+## Interface
+Two views (Search & browse, Which standard?) are exposed as ARIA tabs and can be switched with the arrow keys, Home and End. While a card or the About dialog is open, the page behind it is locked (`html.lock` in `app.js` and `style.css`), so scrolling stays inside the dialog.
 
 ## About, licence and citation
 The About dialog (footer link, or `#about`) is generated from `site/about.js`; edit the `ABOUT` block there to change maintainer, licence or links. Register content and data: CC BY 4.0. `CITATION.cff` gives GitHub's "Cite this repository" button; update `date-released` when you publish a new version.
