@@ -67,6 +67,9 @@ def validate(path=DATA):
             add('warning', i, f'status says "Pre-dates GenAI" but first published {y}')
         for ref in set(re.findall(r'SR-\d{3}', r.get('Relationship to Other Entries') or '')):
             if ref not in known: add('error', i, f'relationship points to unknown entry {ref}')
+        for col, val in r.items():  # IDs from other registers (for example EV-003) do not exist here
+            for ref in set(re.findall(r'\b(?!SR-)[A-Z]{2,3}-\d{3}\b', val or '')):
+                add('warning', i, f'{col} mentions {ref}, which is not an ID in this register')
     if Path(path) == DATA and GUIDANCE.exists():
         issues += check_guidance(known)
     return issues

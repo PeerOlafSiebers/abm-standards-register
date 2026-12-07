@@ -138,3 +138,20 @@ test('searching by register ID: "SR-012", "sr012", "sr 12" all find SR-012 only'
   assert.deepEqual(ids('sr-012 sr-094').sort(), ['SR-012', 'SR-094']);
   assert.deepEqual(S.parse('SR-012').terms, []);
 });
+
+test('use cases render as a bullet list with compact link buttons, and only when present', () => {
+  const ctx = vm.createContext({ D, BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  const card = vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8') + ';card', ctx);
+  let n = 0;
+  for (const r of D) {
+    const h = card(r);
+    assert.equal(h.includes('Real-world use cases'), !!r.usecases, r.id);
+    if (!r.usecases) continue;
+    n++; const lines = r.usecases.split('\n').filter(Boolean);
+    assert.equal((h.match(/<li>/g) || []).length, lines.length, r.id);
+    assert.equal((h.match(/class="ucl"/g) || []).length, lines.length, `${r.id}: one link button per use case`);
+    assert.ok(lines.every(l => /https?:\/\/\S+$/.test(l)), `${r.id}: every use case needs a link`);
+    assert.ok(!/<li>[^<]*https?:\/\//.test(h), `${r.id}: raw URL shown as text`);
+  }
+  assert.ok(n >= 5);
+});

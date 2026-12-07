@@ -90,3 +90,10 @@ def test_guidance_real_file_is_short_and_valid():
     from validate import check_guidance
     from common import read_rows
     assert check_guidance({r['ID'] for r in read_rows()[1]}) == []
+
+def test_foreign_id_in_text_warns(tmp_path):
+    issues = validate(write(tmp_path, pair(**{'Relationship to Other Entries': 'Foundation for EV-003'})))
+    assert any('EV-003' in m for lvl, _, m in issues if lvl == 'warning')
+
+def test_real_register_mentions_no_foreign_ids():
+    assert not [i for i in validate(DATA) if 'not an ID in this register' in i[2]]
