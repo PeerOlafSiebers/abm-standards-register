@@ -2,4 +2,5 @@ dist/
 __pycache__/
 .pytest_cache/
 node_modules/
-run-locally.txt
+run-locally_and_git-commands.txt
+todo.txt
