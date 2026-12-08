@@ -67,6 +67,9 @@ def test_guidance_unknown_id_is_error():
     from validate import check_guidance
     assert check_guidance({'SR-001'}, '[["SR-001","ok"],["SR-999","bad"]]')[0][1] == 'SR-999'
 
+def test_not_genai_related_status_is_accepted(tmp_path):
+    assert errors(tmp_path, pair(**{'GenAI / LLM Status': 'Not GenAI-related'})) == []
+
 def test_genai_label_after_2022_warns(tmp_path):
     issues = validate(write(tmp_path, pair(**{'Year (first pub.)': '2025'})))
     assert any('Pre-dates GenAI' in i[2] for i in issues)

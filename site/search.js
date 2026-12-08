@@ -36,7 +36,7 @@ function parse(q){
   return {f, terms:t.split(/[^a-z0-9+]+/).filter(w=>w.length>1&&!STOP.has(w))};
 }
 function pass(r,x){
-  return x.f.every(({k,v})=> k==='id'?v.includes(r.id) : k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : r.genai.indexOf('Pre-dates')!==0);
+  return x.f.every(({k,v})=> k==='id'?v.includes(r.id) : k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : r.genai.indexOf('Pre-dates')!==0&&r.genai.indexOf('Not GenAI')!==0);
 }
 function kwScore(r,terms){
   let s=0, all=true; const hit=new Set();
