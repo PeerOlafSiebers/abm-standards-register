@@ -19,10 +19,8 @@
     "Health Economics",
     "Health/Medical Science",
     "Land Use Science",
-    "Multi-Agent Systems",
     "Operations Research (OR)",
     "Social Simulation",
-    "System Dynamics",
     "Systems Biology"
   ],
   "prefixes": {
@@ -30,6 +28,7 @@
       "Verified",
       "Carried over",
       "Added by expert review",
+      "Added by AI",
       "FIXED"
     ],
     "Machine-Readable": [
@@ -37,12 +36,9 @@
       "Partial",
       "No"
     ],
-    "GenAI / LLM Status": [
-      "Pre-dates GenAI",
-      "Addresses AI/ML",
-      "Uses GenAI",
-      "Hosts GenAI",
-      "Not GenAI-related"
+    "Asks about GenAI use": [
+      "Yes",
+      "No"
     ]
   }
 }

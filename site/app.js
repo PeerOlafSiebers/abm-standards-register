@@ -1,14 +1,14 @@
 // UI wiring. Globals D and BY are also read by card.js.
 let D=[], BY={}, META={}, qvecFn=null, runId=0;
 const $ = s => document.querySelector(s);
-const FS = {dom:'Domain', fn:'Function', b:'Binding', m:'Machine-readable', v:'Verification'};
+const FS = {dom:'Domain', fn:'Function', b:'Binding', m:'Machine-readable', v:'Verification', g:'Asks about GenAI use'};
 const fv = {};
 const EXAMPLES = ['mandatory checklist for health','machine-readable schema','validate an agent-based model','share code and data','prove my results can be reproduced','describe agent decision making'];
 
 function buildFilters(){
   let h='';
-  for(const k in FS){ const vals=[...new Set(D.map(r=>r[k]))].sort(); h+=`<select data-k="${k}"><option value="">${FS[k]}: any</option>${vals.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`; }
-  h+='<select id="so"><option value="r">Sort: relevance</option><option value="y">Newest first</option><option value="c">Most cited</option><option value="i">ID</option></select>';
+  for(const k in FS){ const vals=k==='g'?['Yes','No']:[...new Set(D.map(r=>r[k]))].sort(); h+=`<select data-k="${k}"><option value="">${FS[k]}: any</option>${vals.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`; }
+  h+='<select id="so"><option value="i">Sort: ID</option><option value="r">Relevance</option><option value="y">Newest first</option><option value="c">Most cited</option></select>';
   $('#fl').innerHTML=h;
   $('#fl').onchange=e=>{ if(e.target.dataset.k) fv[e.target.dataset.k]=e.target.value; run(); };
 }
@@ -23,7 +23,7 @@ async function run(){
   if(cmp) results.sort(cmp); else if(!x.terms.length) results.sort((a,b)=>b.r.cn-a.r.cn);
   const und=[...x.f.map(f=>f.l), ...x.terms.map(t=>'“'+t+'”'+(SYN[t]?' (+'+SYN[t].slice(0,3).join(', ')+')':''))];
   $('#info').innerHTML=`<b>${results.length}</b> of ${D.length} standards`+(und.length?` · understood as ${und.map(u=>`<span class="u">${esc(u)}</span>`).join('')}`:'')+(relaxed&&results.length?' · no exact match for every word, showing partial matches':'');
-  $('#g').innerHTML=results.map(({r,hit,via})=>`<button class="c" data-id="${r.id}"><span class="id">${r.id}</span><h3>${esc(r.short)}</h3><div class="fn">${esc(r.name)}</div><div><span class="bd dom">${esc(r.dom)}</span><span class="bd">${esc(r.fn)}</span><span class="bd ${r.b}">${r.b}</span>${r.m!=='No'?`<span class="bd ${r.m}">machine-readable: ${r.m}</span>`:''}</div>${q&&via?`<div class="via">${via==='semantic'?'semantic match · related meaning, not the same words':'matched in: '+esc(hit.slice(0,4).join(', '))+(via==='keyword + semantic'?' · + semantic':'')}</div>`:''}<div class="ft"><span>${r.year}</span><span>${esc(r.cites||'–')} citations</span><span class="bd ${r.v}">${r.v}</span></div></button>`).join('')||'<p>No matches. Try fewer words or clear the filters.</p>';
+  $('#g').innerHTML=results.map(({r,hit,via})=>`<button class="c" data-id="${r.id}"><span class="id">${r.id}</span><h3>${esc(r.short)}</h3><div class="fn">${esc(r.name)}</div><div><span class="bd dom">${esc(r.dom)}</span><span class="bd">${esc(r.fn)}</span><span class="bd ${r.b}">${r.b}</span>${r.m!=='No'?`<span class="bd ${r.m}">machine-readable: ${r.m}</span>`:''}</div>${q&&via?`<div class="via">${via==='semantic'?'semantic match · related meaning, not the same words':'matched in: '+esc(hit.slice(0,4).join(', '))+(via==='keyword + semantic'?' · + semantic':'')}</div>`:''}<div class="ft"><span>${r.year}</span><span>${esc(r.cites?(/^\d[\d,]*\s*\(/.test(r.cites)?r.cites.match(/^\d[\d,]*/)[0]+' (sum)':r.cites):'–')} citations</span><span class="bd ${r.v}">${r.v}</span></div></button>`).join('')||'<p>No matches. Try fewer words or clear the filters.</p>';
 }
 
 function openAbout(){

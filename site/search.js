@@ -2,11 +2,11 @@
 // Hybrid ranking: weighted keyword match (+ synonyms, + natural-language filters) fused with
 // semantic similarity of precomputed vectors. Works in the browser and in Node.
 const STOP = new Set('a an the for of to in on and or with how do does i is are was what which that me my show find any can be it its this these those from by as at about'.split(' '));
-const SYN = {validate:['validation','evaluate','verification','calibration'],validation:['validate','evaluate','verification'],check:['checklist'],checklist:['reporting','guideline'],share:['archive','sharing','repository','open'],sharing:['archive','repository'],code:['software','archive','repository'],reproducibility:['replication','reproduce','transparency'],replication:['reproducibility'],describe:['description','reporting','document'],document:['describe','reporting'],data:['dataset','provenance'],experiment:['experiments','doe','sensitivity','design'],journal:['publication','policy'],policy:['journal','mandatory'],decision:['decisions','behaviour','agents'],agents:['agent','abm'],simulation:['abm','des','model'],model:['models','simulation'],trial:['clinical','consort'],review:['prisma','moose']};
+const SYN = {validate:['validation','evaluate','verification','calibration'],validation:['validate','evaluate','verification'],check:['checklist'],checklist:['reporting','guideline'],share:['archive','sharing','repository','open'],sharing:['archive','repository'],code:['software','archive','repository'],reproducibility:['replication','reproduce','transparency'],replication:['reproducibility'],describe:['description','reporting','document'],document:['describe','reporting'],data:['dataset','provenance'],experiment:['experiments','doe','sensitivity','design'],journal:['publication','policy'],policy:['journal','mandatory'],decision:['decisions','behaviour','agents'],agents:['agent','abm'],simulation:['abm','des','model'],model:['models','simulation'],hybrid:['multi-method','coupled','coupling'],participatory:['stakeholder','companion','co-creation'],qualitative:['interview','focus'],synthetic:['population']};
 // field -> [weight, label shown in "matched in"]
 const FIELDS = [['short',10,'name'],['name',6,'title'],['fn',4,'function'],['type',4,'type'],['dom',4,'domain'],['other',3,'domain'],['method',3,'method'],['desc',2,'description'],['excl',1.5,'scope limits'],['life',1.5,'lifecycle'],['rel',1,'relationships'],['ref',1,'reference']];
 // natural-language phrases -> structured filters
-const RULES = [[/\b(mandatory|mandated|required|enforced|binding|compulsory)\b/,'b','Required','binding: required'],[/\b(voluntary)\b/,'b','Voluntary','binding: voluntary'],[/\b(machine[- ]readable|schema|json|yaml)\b/,'m','!No','machine-readable'],[/\b(health|clinical|medical)\b/,'dom','health','domain: health'],[/\b(unverified|not verified)\b/,'v','Unverified','unverified only'],[/\b(verified)\b/,'v','Verified','verified only'],[/\b(llm|genai|generative)\b/,'ai','1','GenAI-related']];
+const RULES = [[/\b(mandatory|mandated|required|enforced|binding|compulsory)\b/,'b','Required','binding: required'],[/\b(voluntary)\b/,'b','Voluntary','binding: voluntary'],[/\b(machine[- ]readable|schema|json|yaml)\b/,'m','!No','machine-readable'],[/\b(health|clinical|medical)\b/,'dom','health','domain: health'],[/\b(unverified|not verified)\b/,'v','Unverified','unverified only'],[/\b(verified)\b/,'v','Verified','verified only']];
 
 // --- must stay identical to stem/tokenize/doc_text in scripts/build.py ---
 function stem(w){ if(w.length>4&&w.endsWith('ies')) return w.slice(0,-3)+'y'; if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')) return w.slice(0,-1); return w; }
@@ -36,7 +36,7 @@ function parse(q){
   return {f, terms:t.split(/[^a-z0-9+]+/).filter(w=>w.length>1&&!STOP.has(w))};
 }
 function pass(r,x){
-  return x.f.every(({k,v})=> k==='id'?v.includes(r.id) : k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : r.genai.indexOf('Pre-dates')!==0&&r.genai.indexOf('Not GenAI')!==0);
+  return x.f.every(({k,v})=> k==='id'?v.includes(r.id) : k==='b'?r.b===v : k==='m'?r.m!=='No' : k==='dom'?(r.dom+' '+r.other).toLowerCase().includes(v) : k==='v'?r.v===v : true);
 }
 function kwScore(r,terms){
   let s=0, all=true; const hit=new Set();

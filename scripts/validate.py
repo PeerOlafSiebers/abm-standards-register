@@ -63,8 +63,6 @@ def validate(path=DATA):
         if not re.match(r'\d', (r.get('Citations (count)') or '').strip()): add('warning', i, 'no citation count')
         elif not (r.get('Citation Source & Date') or '').strip() or (r.get('Citation Source & Date') or '').lower().startswith(('not retrieved', 'count source')):
             add('warning', i, 'citation count has no recorded source or date')
-        if (r.get('GenAI / LLM Status') or '').startswith('Pre-dates') and y.isdigit() and int(y) >= 2023:
-            add('warning', i, f'status says "Pre-dates GenAI" but first published {y}')
         for ref in set(re.findall(r'SR-\d{3}', r.get('Relationship to Other Entries') or '')):
             if ref not in known: add('error', i, f'relationship points to unknown entry {ref}')
         for col, val in r.items():  # IDs from other registers (for example EV-003) do not exist here

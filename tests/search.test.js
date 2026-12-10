@@ -14,9 +14,9 @@ test('JS query embedding matches the vectors Python stored (build/browser parity
 test('"ODD" surfaces the ODD (2020) standard near the top', () => assert.ok(ids('ODD', 6).includes('SR-003')));
 test('natural language filters: "mandatory checklist for health"', () => {
   const res = S.rank('mandatory checklist for health', D, { meta }).results;
-  assert.ok(res.length >= 5);                                              // hedged "required or encouraged" entries are no longer Required
+  assert.ok(res.length >= 1);                                              // hedged "required or encouraged" entries are not Required; clinical checklists were removed from the register
   assert.ok(res.every(o => o.r.b === 'Required' && (o.r.dom + o.r.other).toLowerCase().includes('health')));
-  assert.ok(res.some(o => o.r.id === 'SR-082'));                          // CONSORT
+  assert.ok(res.some(o => o.r.id === 'SR-091'));                          // CHEERS
 });
 test('"machine-readable schema" returns only machine-readable entries', () => {
   const res = S.rank('machine-readable schema', D, { meta }).results;
@@ -30,7 +30,7 @@ test('semantic: "publishing rules for journals" finds TOP and AEA', () => {
 });
 test('nonsense query returns nothing', () => assert.equal(ids('zzzqqq').length, 0));
 test('KNOWN WEAKNESS: paraphrase query should reach reproducibility standards (needs neural vectors)',
-  { todo: 'LSA over 66 short docs is too weak; expected to pass with --backend minilm' }, () => {
+  { todo: 'LSA over about 60 short docs is too weak; expected to pass with --backend minilm' }, () => {
     const r = ids('prove my results can be reproduced by others', 8);
     assert.ok(['SR-071', 'SR-072', 'SR-073', 'SR-075'].some(i => r.includes(i)));
   });
@@ -121,7 +121,7 @@ test('about dialog: maintainer, licence, citation note and honest verification c
   for (const f of ['site/card.js', 'site/config.js', 'site/about.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   const unv = D.filter(r => r.v !== 'Verified').length;
   const h = vm.runInContext('renderAbout', ctx)({ count: D.length, unverified: unv, built: '2026-12-05' });
-  for (const s of ['Peer-Olaf Siebers', 'data-reveal', 'creativecommons.org/licenses/by/4.0/legalcode', 'CC BY 4.0', 'Google Scholar does not allow scraping', 'unverified prototype', `${unv} of ${D.length} entries`, '(2026)']) assert.ok(h.includes(s), s);
+  for (const s of ['Peer-Olaf Siebers', 'data-reveal', 'creativecommons.org/licenses/by/4.0/legalcode', 'CC BY 4.0', 'Google Scholar does not allow scraping', 'unverified prototype', 'What is included', 'Method paper', `${unv} of ${D.length} entries`, '(2026)']) assert.ok(h.includes(s), s);
   assert.ok(!/undefined|NaN/.test(h));
   assert.ok(!h.includes(ADDR), 'address must not be in the initial About HTML');
   const el = { outerHTML: '' }; vm.runInContext('revealEmail', ctx)(el); assert.equal(el.outerHTML, `<a href="mailto:${ADDR}">${ADDR}</a>`);
@@ -155,4 +155,50 @@ test('use cases render as a bullet list with compact link buttons, and only when
     assert.ok(!/<li>[^<]*https?:\/\//.test(h), `${r.id}: raw URL shown as text`);
   }
   assert.ok(n >= 5);
+});
+
+test('merged entries keep every version and use case; retired IDs are gone', () => {
+  const by = Object.fromEntries(D.map(r => [r.id, r]));
+  for (const v of ['ODD 2006', 'ODD 2010', 'ODD 2020']) {
+    assert.ok(by['SR-003'].ref.includes(v + ':'), v + ' reference');
+    assert.ok(by['SR-003'].usecases.split('\n').some(l => l.startsWith(v + ':')), v + ' use case');
+  }
+  for (const v of ['STRESS-ABS', 'STRESS-DES', 'STRESS-SD']) {
+    assert.ok(by['SR-051'].desc.includes(v), v);
+    assert.ok(by['SR-051'].usecases.split('\n').some(l => l.includes(v)), v + ' use case');
+  }
+  assert.ok(by['SR-021'].desc.includes('GenAI') && by['SR-021'].ref.includes('GenAI variant:'));
+  assert.ok(by['SR-021'].usecases.split('\n').some(l => l.startsWith('GenAI variant')));
+  for (const i of ['SR-001', 'SR-002', 'SR-022', 'SR-043', 'SR-052', 'SR-053', 'SR-054', 'SR-056', 'SR-082']) assert.ok(!by[i], i + ' should be retired');
+});
+test('new topics are searchable: hybrid, synthetic population, qualitative interviews, agent-oriented methodologies', () => {
+  assert.ok(['SR-036', 'SR-037'].every(i => ids('hybrid').includes(i)));
+  assert.ok(ids('synthetic population').includes('SR-070'));
+  assert.ok(ids('qualitative interviews').includes('SR-096'));
+  assert.ok(['SR-032', 'SR-033', 'SR-034', 'SR-035'].every(i => ids('agent-oriented methodology').includes(i)));
+});
+test('help tab shows the background reading list as a collapsed section of plain links', () => {
+  const g = data.guidance, ctx = vm.createContext({ BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8'), ctx);
+  const html = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';renderHelp', ctx)(g);
+  assert.ok(g.reading.length >= 4 && html.includes('id="hs-read"') && html.includes('Context papers, not standards'));
+  assert.equal((html.split('id="hs-read"')[1].split('</section>')[0].match(/<li>/g) || []).length, g.reading.length);
+  assert.ok(!/undefined|NaN|\[object/.test(html));
+});
+
+test('multi-version entries: intro paragraph, one bullet per version, one paragraph per reference', () => {
+  const ctx = vm.createContext({ D, BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  const card = vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8') + ';card', ctx);
+  const odd = card(D.find(r => r.id === 'SR-003'));
+  assert.equal((odd.match(/<li class="v">/g) || []).length, 3);
+  for (const v of ['ODD 2006', 'ODD 2010', 'ODD 2020']) assert.ok(odd.includes('<li class="v">' + v), v + ' bullet starts with its version name');
+  assert.ok(odd.indexOf('class="lead2"') < odd.indexOf('<ul class="vl">'), 'general explanation comes before the version bullets');
+  assert.equal((odd.match(/<div class="ref">[\s\S]*?<\/div>/)[0].match(/<p>/g) || []).length, 3, 'three separate reference paragraphs');
+  assert.equal((card(D.find(r => r.id === 'SR-051')).match(/<li class="v">STRESS-/g) || []).length, 3);
+});
+
+test('GenAI disclosure is a Yes/No field; Multi-Agent Systems and System Dynamics are no longer domains', () => {
+  assert.ok(D.every(r => r.g === 'Yes' || r.g === 'No'));
+  assert.ok(!D.some(r => r.dom === 'Multi-Agent Systems' || r.dom === 'System Dynamics'));
+  assert.equal(S.parse('llm').f.length, 0, 'no GenAI query rule any more: plain keyword search');
 });

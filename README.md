@@ -36,7 +36,7 @@ Never reuse or renumber an ID. Leave the URL blank rather than writing `n/a`.
 ## Search
 Hybrid ranking in `site/search.js`: weighted keyword match (name > function/domain > description), synonym expansion,
 natural-language filters ("mandatory", "machine-readable", "health"), fused with vector similarity.
-- `--backend lsa` (default): offline TF-IDF + SVD vectors, no model download. Modest gains on 66 short entries.
+- `--backend lsa` (default): offline TF-IDF + SVD vectors, no model download. Modest gains on about 60 short entries.
 - `--backend minilm`: neural vectors (`pip install -r requirements-minilm.txt`); the browser then loads
   `all-MiniLM-L6-v2` via transformers.js from a CDN to embed queries. **Not exercised in CI** (needs model downloads);
   try it locally and watch the console. If the model fails to load the site falls back to keyword search.

@@ -17,7 +17,7 @@
           "picks": [
             [
               "SR-003",
-              "The default description protocol for ABMs; many journals expect it."
+              "The default description protocol for ABMs (use the 2020 version); many journals expect it."
             ]
           ],
           "extra": [
@@ -43,12 +43,6 @@
             [
               "SR-013",
               "If you can match several real-world patterns."
-            ]
-          ],
-          "extra": [
-            [
-              "SR-045",
-              "Choose a method to see how results depend on parameters."
             ]
           ]
         },
@@ -117,19 +111,11 @@
       "steps": [
         {
           "title": "Report the model with a checklist",
-          "mode": "one",
+          "mode": "do",
           "picks": [
             [
-              "SR-052",
-              "For agent-based models."
-            ],
-            [
-              "SR-053",
-              "For discrete-event models."
-            ],
-            [
-              "SR-054",
-              "For system dynamics models."
+              "SR-051",
+              "Pick the checklist for your model type: agent-based, discrete-event or system dynamics. For a hybrid, complete each one that applies."
             ]
           ]
         },
@@ -147,6 +133,48 @@
       ]
     },
     {
+      "icon": "🔀",
+      "title": "Hybrid models (agent-based with discrete-event or system dynamics)",
+      "note": "STRESS has no hybrid-specific checklist, so step 1 asks you to complete each one that applies.",
+      "steps": [
+        {
+          "title": "Report each part of the model",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-051",
+              "Complete the STRESS checklist for each model type in your hybrid."
+            ]
+          ]
+        },
+        {
+          "title": "Describe how the parts are coupled",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-036",
+              "Agent-based with system dynamics: interfaced, sequential or integrated."
+            ],
+            [
+              "SR-037",
+              "Discrete-event with system dynamics: choose a design from the toolkit."
+            ]
+          ]
+        },
+        {
+          "title": "Describe the agent-based part",
+          "mode": "do",
+          "optional": true,
+          "picks": [
+            [
+              "SR-003",
+              "A full description of the agent-based component."
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "icon": "🏥",
       "title": "A health or clinical journal",
       "note": "Health guidelines do not cover how a simulation works, which is why step 2 is separate.",
@@ -155,10 +183,6 @@
           "title": "Match the guideline to your study design",
           "mode": "one",
           "picks": [
-            [
-              "SR-082",
-              "Randomised trials."
-            ],
             [
               "SR-084",
               "Observational studies."
@@ -169,7 +193,7 @@
             ],
             [
               "SR-081",
-              "Any other design."
+              "Any other design, such as randomised trials."
             ]
           ]
         },
@@ -182,8 +206,8 @@
               "For agent-based models."
             ],
             [
-              "SR-056",
-              "For discrete-event simulation."
+              "SR-051",
+              "For discrete-event simulation (STRESS-DES) and other simulation types."
             ]
           ]
         },
@@ -239,8 +263,98 @@
           ],
           "extra": [
             [
-              "SR-022",
-              "If you used conversational AI to build the model."
+              "SR-021",
+              "If you used conversational AI to build the model: use the GenAI-supported variant of EABSS."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "icon": "🤝",
+      "title": "Participatory modelling with stakeholders",
+      "note": "Step 2 applies if you collected interview or focus group data.",
+      "steps": [
+        {
+          "title": "Plan and document the process",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-038",
+              "Companion modelling: iterative cycles with stakeholders, guided by a charter of principles."
+            ],
+            [
+              "SR-021",
+              "Co-creation sessions that produce a structured design document."
+            ]
+          ]
+        },
+        {
+          "title": "Report the qualitative data",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-096",
+              "Interviews and focus groups."
+            ],
+            [
+              "SR-094",
+              "Other qualitative designs."
+            ]
+          ]
+        },
+        {
+          "title": "Describe the model",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-003",
+              "Describe the resulting agent-based model."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "icon": "🗂️",
+      "title": "Input data and synthetic populations",
+      "note": "No standard for documenting synthetic populations was found, so step 3 points to the closest general guidance.",
+      "steps": [
+        {
+          "title": "Describe the source data",
+          "mode": "each",
+          "picks": [
+            [
+              "SR-068",
+              "If you use a survey or census dataset."
+            ],
+            [
+              "SR-069",
+              "To record how raw data became model inputs."
+            ]
+          ]
+        },
+        {
+          "title": "Map the data onto agents",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-006",
+              "Map data onto entities and decision rules."
+            ],
+            [
+              "SR-011",
+              "Report how each data source is used."
+            ]
+          ]
+        },
+        {
+          "title": "Generate a synthetic population",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-070",
+              "Introductory guidance on making and releasing synthetic data."
             ]
           ]
         }
@@ -323,7 +437,7 @@
           "For economic ABMs."
         ],
         [
-          "SR-052",
+          "SR-051",
           "For operations research or management venues."
         ],
         [
@@ -384,8 +498,8 @@
           "Plan the runs."
         ],
         [
-          "SR-045",
-          "Then choose a sensitivity analysis method."
+          "SR-057",
+          "Then describe the experiments in a minimum-information form (from systems biology)."
         ]
       ]
     },
@@ -396,7 +510,7 @@
       "picks": [
         [
           "SR-021",
-          "A structured design document."
+          "A structured design document, with a GenAI-supported variant."
         ],
         [
           "SR-023",
@@ -407,8 +521,8 @@
           "For data-driven projects."
         ],
         [
-          "SR-022",
-          "With conversational AI support."
+          "SR-038",
+          "With stakeholders (participatory)."
         ]
       ]
     },
@@ -449,6 +563,62 @@
           "Health journals: find the guideline."
         ]
       ]
+    }
+  ],
+  "reading": [
+    {
+      "cite": "Richiardi et al. (2006)",
+      "title": "A common protocol for agent-based social simulation",
+      "url": "https://www.jasss.org/9/1/15.html",
+      "why": "Early list of common pitfalls in agent-based papers and a three-stage path towards methodological standards."
+    },
+    {
+      "cite": "Collins et al. (2015)",
+      "title": "A call to arms: Standards for agent-based modeling and simulation",
+      "url": "https://doi.org/10.18564/jasss.2838",
+      "why": "Argues that the field needs standards and reviews the candidates."
+    },
+    {
+      "cite": "Grimm et al. (2026)",
+      "title": "Twenty years of the ODD protocol: development, usage, extensions, and lessons learned about modelling standards development. Environmental Modelling & Software, 207, 107203",
+      "url": "https://doi.org/10.1016/j.envsoft.2026.107203",
+      "why": "Reviews how ODD has been used and extended, lists ODD-related standards, and draws lessons for developing modelling standards."
+    },
+    {
+      "cite": "Janssen et al. (2008)",
+      "title": "Towards a community framework for agent-based modelling",
+      "url": "https://www.jasss.org/11/2/6.html",
+      "why": "Background to shared model libraries and documentation norms."
+    },
+    {
+      "cite": "Lee et al. (2015)",
+      "title": "The complexities of agent-based modeling output analysis",
+      "url": "https://doi.org/10.18564/jasss.2897",
+      "why": "Overview of analysing and reporting model output: number of runs, sensitivity analysis, visualisation."
+    },
+    {
+      "cite": "ten Broeke et al. (2016)",
+      "title": "Which sensitivity analysis method should I use for my agent-based model?",
+      "url": "https://doi.org/10.18564/jasss.2857",
+      "why": "Compares three methods against three common research goals."
+    },
+    {
+      "cite": "Edmonds et al. (2019)",
+      "title": "Different modelling purposes",
+      "url": "https://doi.org/10.18564/jasss.3993",
+      "why": "Helps with the purpose statement that ODD asks for."
+    },
+    {
+      "cite": "Thiele and Grimm (2015)",
+      "title": "Replicating and breaking models: good practice for model comparison",
+      "url": "https://www.jasss.org/18/3/5.html",
+      "why": "Practical advice on replication; complements docking."
+    },
+    {
+      "cite": "Brailsford et al. (2019)",
+      "title": "Hybrid simulation modelling in operational research: a state-of-the-art review",
+      "url": "https://doi.org/10.1016/j.ejor.2018.10.025",
+      "why": "Background for hybrid models."
     }
   ]
 }

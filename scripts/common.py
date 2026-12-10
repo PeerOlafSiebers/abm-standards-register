@@ -14,7 +14,7 @@ COLS = {
     'Primary Function': 'fn', 'Primary Domain': 'dom', 'Other Domains': 'other',
     'Method Focus': 'method', 'Lifecycle Coverage': 'life',
     'Explicit Exclusions / Scope Limits': 'excl', 'Data Type Addressed': 'data',
-    'Machine-Readable': 'mr', 'GenAI / LLM Status': 'genai', 'Binding Status': 'bind',
+    'Machine-Readable': 'mr', 'Asks about GenAI use': 'genai', 'Binding Status': 'bind',
     'Relationship to Other Entries': 'rel', 'Canonical Resource URL': 'url',
     'Citations (count)': 'cites', 'Citation Source & Date': 'csrc', 'Provenance': 'prov',
     'Verification Status': 'vs', 'Reference (full)': 'ref',
@@ -47,6 +47,10 @@ def verification_class(t):
     return 'Verified' if t.startswith('Verified') else 'Check' if t.startswith('FIXED') else 'Unverified'
 
 
+def genai_class(t):
+    return 'Yes' if t.startswith('Yes') else 'No'
+
+
 def leading_int(s):
     m = re.match(r'\d[\d,]*', s or '')
     return int(m.group().replace(',', '')) if m else 0
@@ -59,6 +63,7 @@ def to_record(row):
     rec['year'] = int(rec['year']) if rec['year'].isdigit() else 0
     rec['b'] = binding_class(rec['bind'])
     rec['m'] = machine_class(rec['mr'])
+    rec['g'] = genai_class(rec['genai'])
     rec['v'] = verification_class(rec['vs'])
     rec['cn'] = leading_int(rec['cites'])
     return rec

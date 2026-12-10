@@ -63,7 +63,7 @@ def minilm(records):
 
 
 def stub(r):
-    t, d = html.escape(r['short'] + ' – ABM Standards Register'), html.escape(r['desc'][:300], quote=True)
+    t, d = html.escape(r['short'] + ' – ABM Standards Register'), html.escape(re.sub(r'\s*\n-\s*|\s*\n\s*', ' ', r['desc'])[:300], quote=True)
     return (f'<!doctype html><meta charset="utf-8"><title>{t}</title><meta name="description" content="{d}">'
             f'<meta http-equiv="refresh" content="0;url=../../#{r["id"]}">'
             f'<p>Redirecting to <a href="../../#{r["id"]}">{html.escape(r["short"])}</a>…</p>')

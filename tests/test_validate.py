@@ -6,7 +6,7 @@ def row(**over):
     base = {h: 'x' for h in COLS}
     base.update({'ID': 'SR-001', 'Short Name': 'A', 'Year (first pub.)': '2020', 'Primary Function': 'Describe model',
                  'Primary Domain': 'Ecology', 'Binding Status': 'Voluntary', 'Verification Status': 'Verified 2026-01-01',
-                 'Machine-Readable': 'No', 'GenAI / LLM Status': 'Pre-dates GenAI',
+                 'Machine-Readable': 'No', 'Asks about GenAI use': 'No',
                  'Canonical Resource URL': 'https://doi.org/10.1/x', 'Citations (count)': '5',
                  'Relationship to Other Entries': 'Extends SR-002', 'Reference (full)': 'A (2020). https://doi.org/10.1/x'})
     base.update(over)
@@ -67,12 +67,16 @@ def test_guidance_unknown_id_is_error():
     from validate import check_guidance
     assert check_guidance({'SR-001'}, '[["SR-001","ok"],["SR-999","bad"]]')[0][1] == 'SR-999'
 
-def test_not_genai_related_status_is_accepted(tmp_path):
-    assert errors(tmp_path, pair(**{'GenAI / LLM Status': 'Not GenAI-related'})) == []
+def test_genai_use_reporting_accepts_yes_and_no(tmp_path):
+    assert errors(tmp_path, pair(**{'Asks about GenAI use': 'Yes (item 12 asks which LLM was used)'})) == []
+    assert errors(tmp_path, pair(**{'Asks about GenAI use': 'No'})) == []
 
-def test_genai_label_after_2022_warns(tmp_path):
-    issues = validate(write(tmp_path, pair(**{'Year (first pub.)': '2025'})))
-    assert any('Pre-dates GenAI' in i[2] for i in issues)
+def test_genai_use_reporting_rejects_other_values(tmp_path):
+    assert any('Asks about GenAI use' in m for m in errors(tmp_path, pair(**{'Asks about GenAI use': 'Pre-dates GenAI'})))
+
+def test_multi_agent_and_system_dynamics_are_not_domains(tmp_path):
+    for d in ('Multi-Agent Systems', 'System Dynamics'):
+        assert any('Primary Domain' in m for m in errors(tmp_path, pair(**{'Primary Domain': d})))
 
 def test_count_without_source_warns(tmp_path):
     issues = validate(write(tmp_path, pair(**{'Citation Source & Date': 'Not retrieved'})))
