@@ -60,7 +60,9 @@ def validate(path=DATA):
         if not url or url.lower().startswith('n/a'): add('warning', i, 'no canonical URL (leave blank rather than "n/a")' if url else 'no canonical URL')
         elif not url.startswith(('http://', 'https://')): add('error', i, f'URL must start with http(s)://: {url[:40]!r}')
         if not re.search(r'https?://', r.get('Reference (full)') or ''): add('warning', i, 'full reference has no DOI/URL')
-        if not re.match(r'\d', (r.get('Citations (count)') or '').strip()): add('warning', i, 'no citation count')
+        count = (r.get('Citations (count)') or '').strip()
+        if count.upper() == 'N/A': pass  # deliberate: the resource has no citable publication
+        elif not re.match(r'\d', count): add('warning', i, 'no citation count')
         elif not (r.get('Citation Source & Date') or '').strip() or (r.get('Citation Source & Date') or '').lower().startswith(('not retrieved', 'count source')):
             add('warning', i, 'citation count has no recorded source or date')
         for ref in set(re.findall(r'SR-\d{3}', r.get('Relationship to Other Entries') or '')):

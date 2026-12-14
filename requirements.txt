@@ -1,2 +1,2 @@
-numpy
-pytest
+numpy>=1.26
+pytest>=8

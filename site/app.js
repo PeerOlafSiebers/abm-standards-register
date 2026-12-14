@@ -31,7 +31,7 @@ function openAbout(){
   try{ history.replaceState(null,'','#about'); }catch(e){}
 }
 function openCard(id){
-  $('#dc').innerHTML=card(BY[id]); openDlg(); $('#dsc').scrollTop=0;
+  $('#dc').innerHTML=card(BY[id]); hlCard($('#dc'),$('#q').value); openDlg(); $('#dsc').scrollTop=0;
   try{ history.replaceState(null,'','#'+id); }catch(e){}
 }
 

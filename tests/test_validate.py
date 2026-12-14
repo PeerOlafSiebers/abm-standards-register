@@ -104,3 +104,10 @@ def test_foreign_id_in_text_warns(tmp_path):
 
 def test_real_register_mentions_no_foreign_ids():
     assert not [i for i in validate(DATA) if 'not an ID in this register' in i[2]]
+
+def warnings(tmp_path, rows):
+    return [m for lvl, _, m in validate(write(tmp_path, rows)) if lvl == 'warning']
+
+def test_na_citation_count_is_deliberate_but_blank_still_warns(tmp_path):
+    assert not any('citation count' in m for m in warnings(tmp_path, pair(**{'Citations (count)': 'N/A'})))
+    assert any('no citation count' in m for m in warnings(tmp_path, pair(**{'Citations (count)': ''})))

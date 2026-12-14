@@ -148,7 +148,7 @@ test('use cases render as a bullet list with compact link buttons, and only when
     assert.equal(h.includes('Real-world use cases'), !!r.usecases, r.id);
     if (!r.usecases) continue;
     n++; const lines = r.usecases.split('\n').filter(Boolean);
-    assert.equal((h.match(/<li>/g) || []).length, lines.length, r.id);
+    assert.equal((h.replace(/<ul class="lc">[\s\S]*?<\/ul>/, '').match(/<li>/g) || []).length, lines.length, r.id);
     const notes = lines.filter(l => /^No /.test(l) && !/https?:\/\//.test(l));
     assert.equal((h.match(/class="ucl"/g) || []).length, lines.length - notes.length, `${r.id}: one link button per use case`);
     assert.ok(lines.every(l => notes.includes(l) || /https?:\/\/\S+$/.test(l)), `${r.id}: every use case needs a link (or is a "No ..." note)`);
