@@ -69,6 +69,7 @@ def test_guidance_unknown_id_is_error():
 
 def test_genai_use_reporting_accepts_yes_and_no(tmp_path):
     assert errors(tmp_path, pair(**{'Asks about GenAI use': 'Yes (item 12 asks which LLM was used)'})) == []
+    assert errors(tmp_path, pair(**{'Asks about GenAI use': 'Partial (item 8c asks about models involved in labelling)'})) == []
     assert errors(tmp_path, pair(**{'Asks about GenAI use': 'No'})) == []
 
 def test_genai_use_reporting_rejects_other_values(tmp_path):
@@ -111,3 +112,8 @@ def warnings(tmp_path, rows):
 def test_na_citation_count_is_deliberate_but_blank_still_warns(tmp_path):
     assert not any('citation count' in m for m in warnings(tmp_path, pair(**{'Citations (count)': 'N/A'})))
     assert any('no citation count' in m for m in warnings(tmp_path, pair(**{'Citations (count)': ''})))
+
+def test_partial_genai_must_name_the_item_or_component(tmp_path):
+    for bare in ('Partial', 'Partial ()', 'Partial: '):
+        assert any("'Partial' must say" in m for m in errors(tmp_path, pair(**{'Asks about GenAI use': bare}))), bare
+

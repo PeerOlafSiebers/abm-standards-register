@@ -54,6 +54,8 @@ def validate(path=DATA):
         for c, prefixes in VOCAB['prefixes'].items():
             v = (r.get(c) or '').strip()
             if v and not v.startswith(tuple(prefixes)): add('error', i, f'{c} must start with one of {prefixes}; got {v[:40]!r}')
+        g = (r.get('Asks about GenAI use') or '').strip()
+        if g.startswith('Partial') and not g[len('Partial'):].strip(' :;,.()'): add('error', i, "Asks about GenAI use: 'Partial' must say which item or component")
         for c in TEXT_COLS:
             if MOJIBAKE.search(r.get(c) or ''): add('error', i, f'encoding damage (mojibake) in {c}')
         url = (r.get('Canonical Resource URL') or '').strip()

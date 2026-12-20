@@ -48,7 +48,7 @@ def verification_class(t):
 
 
 def genai_class(t):
-    return 'Yes' if t.startswith('Yes') else 'No'
+    return 'Yes' if t.startswith('Yes') else 'Partial' if t.startswith('Partial') else 'No'
 
 
 def leading_int(s):
