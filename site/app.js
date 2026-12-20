@@ -7,7 +7,7 @@ const EXAMPLES = ['mandatory checklist for health','machine-readable schema','va
 
 function buildFilters(){
   let h='';
-  for(const k in FS){ const vals=k==='g'?['Yes','No']:[...new Set(D.map(r=>r[k]))].sort(); h+=`<select data-k="${k}"><option value="">${FS[k]}: any</option>${vals.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`; }
+  for(const k in FS){ const vals=k==='g'?['Yes','Partial','No']:[...new Set(D.map(r=>r[k]))].sort(); h+=`<select data-k="${k}"><option value="">${FS[k]}: any</option>${vals.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`; }
   h+='<select id="so"><option value="i">Sort: ID</option><option value="r">Relevance</option><option value="y">Newest first</option><option value="c">Most cited</option></select>';
   $('#fl').innerHTML=h;
   $('#fl').onchange=e=>{ if(e.target.dataset.k) fv[e.target.dataset.k]=e.target.value; run(); };
@@ -61,6 +61,7 @@ async function init(){
   $('#ex').onclick=e=>{ if(e.target.tagName==='BUTTON'){ $('#q').value=e.target.textContent; run(); } };
   $('#q').oninput=run; $('#qc').onclick=()=>{ $('#q').value=''; run(); $('#q').focus(); }; buildFilters(); run();
   $('#h').innerHTML=renderHelp(data.guidance);
+  bindHelp($('#h'),data.guidance);
   const h=location.hash.slice(1); const fromHash=()=>{ const k=location.hash.slice(1); if(k==='about') openAbout(); else if(Object.hasOwn(BY,k)) openCard(k); else if(!k&&$('#dlg').open) $('#dlg').close(); };
   fromHash(); addEventListener('hashchange',fromHash);
   if(META.backend==='minilm') loadMiniLM();

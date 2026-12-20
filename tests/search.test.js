@@ -197,8 +197,33 @@ test('multi-version entries: intro paragraph, one bullet per version, one paragr
   assert.equal((card(D.find(r => r.id === 'SR-051')).match(/<li class="v">STRESS-/g) || []).length, 3);
 });
 
-test('GenAI disclosure is a Yes/No field; Multi-Agent Systems and System Dynamics are no longer domains', () => {
-  assert.ok(D.every(r => r.g === 'Yes' || r.g === 'No'));
+test('GenAI field is Yes/Partial/No; Multi-Agent Systems and System Dynamics are no longer domains', () => {
+  assert.ok(D.every(r => ['Yes', 'Partial', 'No'].includes(r.g)));
+  const by = Object.fromEntries(D.map(r => [r.id, r]));
+  assert.equal(by['SR-100'].g, 'Partial', 'ODD+LLM asks about persona source and generator models');
+  assert.equal(by['SR-101'].g, 'Partial', 'TRIPOD-LLM asks about models involved in labelling');
   assert.ok(!D.some(r => r.dom === 'Multi-Agent Systems' || r.dom === 'System Dynamics'));
   assert.equal(S.parse('llm').f.length, 0, 'no GenAI query rule any more: plain keyword search');
 });
+
+test('help tab: every route has a group and a one-line purpose, and can be cut down to essentials', () => {
+  for (const r of data.guidance.routes) {
+    assert.ok(r.group && r.for, r.title + ' needs a group and a "for" line');
+    assert.ok(r.steps.some(st => !st.optional), r.title + ' needs at least one non-optional step');
+  }
+});
+
+test('help tab: no standard is hidden, and the venue table lists every required or encouraged standard', () => {
+  const ctx = vm.createContext({ BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8'), ctx);
+  const help = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';({ renderHelp, helpChecklist })', ctx);
+  const html = help.renderHelp(data.guidance);
+  for (const r of D) assert.ok(html.includes('data-id="' + r.id + '"'), r.id + ' is not reachable from the tab');
+  const venue = html.slice(html.indexOf('id="hs-venue"'), html.indexOf('id="hs-jobs"'));
+  for (const r of D.filter(r => r.b === 'Required' || r.b === 'Encouraged')) assert.ok(venue.includes('data-id="' + r.id + '"'), r.id + ' missing from the venue table');
+  const g = data.guidance, i = g.routes.findIndex(r => r.steps.some(st => st.optional && st.extra));
+  const full = help.helpChecklist(g, i, false, 'https://example.org/'), core = help.helpChecklist(g, i, true, 'https://example.org/');
+  assert.ok(full.includes('https://example.org/#SR-') && full.includes('- [ ] '));
+  assert.ok(core.length <= full.length && !/If it applies:/.test(core) && !/optional\)/.test(core), 'essentials drops optional steps and extras');
+});
+

@@ -2,14 +2,15 @@
   "rules": [
     "Check your venue first. If a journal, funder or regulator requires a standard, that choice is already made.",
     "Each step is one job. Where a step says Choose one, the options do the same job: pick one, not all of them.",
-    "Do the steps of a route in order. Skip a step marked Optional if you are short on time.",
+    "Do the steps of a route in order. Short on time? Switch on Essentials only to hide optional steps and extras.",
     "Prefer the newest version of a family (ODD 2020 over ODD 2006) unless your venue asks for another."
   ],
   "routes": [
     {
       "icon": "📝",
-      "title": "My first ABM paper (social or ecological science)",
-      "note": "Short on time? Do steps 1 and 3 only.",
+      "group": "Writing up a model",
+      "title": "My first ABM paper",
+      "for": "Social, ecological or environmental science. A solid default for a journal without its own rules.",
       "steps": [
         {
           "title": "Describe the model",
@@ -28,13 +29,20 @@
             [
               "SR-011",
               "If you use real data to set up agents."
+            ],
+            [
+              "SR-027",
+              "If you characterise human agents from empirical data."
+            ],
+            [
+              "SR-029",
+              "For land-use and land-cover change models: a design pattern of building blocks."
             ]
           ]
         },
         {
           "title": "Show how it was tested",
           "mode": "one",
-          "optional": true,
           "picks": [
             [
               "SR-012",
@@ -43,8 +51,13 @@
             [
               "SR-013",
               "If you can match several real-world patterns."
+            ],
+            [
+              "SR-017",
+              "Plain guidelines on verification and validation; written for marketing, useful in general."
             ]
-          ]
+          ],
+          "optional": true
         },
         {
           "title": "Share code and data",
@@ -52,13 +65,17 @@
           "picks": [
             [
               "SR-074",
-              "Archive the model with a DOI and a version."
+              "Archive the model with a DOI and a version; peer review is optional."
             ]
           ],
           "extra": [
             [
               "SR-072",
               "If you also release research software."
+            ],
+            [
+              "SR-076",
+              "Habits for reproducible analyses: record how every result was produced."
             ]
           ]
         }
@@ -66,8 +83,9 @@
     },
     {
       "icon": "📈",
+      "group": "Writing up a model",
       "title": "Economics",
-      "note": "Step 3 is a journal requirement for AEA journals, so check it first.",
+      "for": "Writing for an economics journal.",
       "steps": [
         {
           "title": "Describe the model",
@@ -99,43 +117,177 @@
           "picks": [
             [
               "SR-075",
-              "Mandatory for AEA journals, useful elsewhere."
+              "Mandatory for AEA journals; the Econometric Society journals and the Journal of Political Economy endorse DCAS."
             ]
           ]
         }
-      ]
+      ],
+      "note": "Step 3 is a journal requirement for AEA journals, so check it first."
     },
     {
       "icon": "🏭",
+      "group": "Writing up a model",
       "title": "Operations research or management science",
+      "for": "Writing for an operations research, simulation or management science venue.",
       "steps": [
         {
           "title": "Report the model with a checklist",
-          "mode": "do",
+          "mode": "one",
           "picks": [
             [
               "SR-051",
               "Pick the checklist for your model type: agent-based, discrete-event or system dynamics. For a hybrid, complete each one that applies."
+            ],
+            [
+              "SR-055",
+              "Reporting guidelines for simulation-based social science: report the model, the experiments and any optimisation separately."
             ]
           ]
         },
         {
           "title": "Add a full description",
           "mode": "do",
-          "optional": true,
           "picks": [
             [
               "SR-003",
               "If the venue wants a full agent-based model description."
+            ]
+          ],
+          "optional": true
+        }
+      ]
+    },
+    {
+      "icon": "🧠",
+      "group": "Writing up a model",
+      "title": "Psychology and behavioural science",
+      "for": "Writing for a psychology or behavioural science journal.",
+      "steps": [
+        {
+          "title": "Report the empirical study",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-097",
+              "APA reporting standards for quantitative, qualitative and mixed methods; each journal decides how to apply them."
+            ]
+          ],
+          "extra": [
+            [
+              "SR-096",
+              "If you report interviews or focus groups."
+            ],
+            [
+              "SR-067",
+              "If you use machine learning to predict: Psychological Science asks such research to follow it."
+            ]
+          ]
+        },
+        {
+          "title": "State your openness practices",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-073",
+              "A statement of openness practices (registration, data, code); APA journals that adopt TOP require one."
+            ]
+          ]
+        },
+        {
+          "title": "Describe the simulation model",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-003",
+              "APA's standards have no items for simulation models, so add a model description."
             ]
           ]
         }
       ]
     },
     {
+      "icon": "🏥",
+      "group": "Writing up a model",
+      "title": "Health and epidemic modelling",
+      "for": "Writing for a health, medical or public health journal.",
+      "steps": [
+        {
+          "title": "Report the study design",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-084",
+              "Observational studies."
+            ],
+            [
+              "SR-091",
+              "Health economic evaluations, including model-based ones."
+            ],
+            [
+              "SR-090",
+              "Prediction models built with regression or machine learning; replaces TRIPOD 2015."
+            ],
+            [
+              "SR-099",
+              "Epidemic forecasting and prediction studies."
+            ]
+          ],
+          "extra": [
+            [
+              "SR-089",
+              "If you use routinely collected health data: adds items to STROBE."
+            ],
+            [
+              "SR-102",
+              "If the intervention uses AI: adds items to CHEERS."
+            ],
+            [
+              "SR-101",
+              "If you evaluate a large language model: adds items to TRIPOD+AI."
+            ],
+            [
+              "SR-081",
+              "Any other design, such as randomised trials: finds the right guideline."
+            ]
+          ]
+        },
+        {
+          "title": "Make the simulation model transparent and valid",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-098",
+              "Health decision models: transparency and validation, and dynamic transmission models, including agent-based ones."
+            ],
+            [
+              "SR-003",
+              "For agent-based models."
+            ],
+            [
+              "SR-051",
+              "For discrete-event simulation (STRESS-DES) and other simulation types."
+            ]
+          ]
+        },
+        {
+          "title": "Share the model",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-074",
+              "Archive agent-based model code with a DOI."
+            ]
+          ],
+          "optional": true
+        }
+      ],
+      "note": "Health guidelines say little about how a simulation works, which is why step 2 is separate."
+    },
+    {
       "icon": "🔀",
-      "title": "Hybrid models (agent-based with discrete-event or system dynamics)",
-      "note": "STRESS has no hybrid-specific checklist, so step 1 asks you to complete each one that applies.",
+      "group": "A particular kind of model",
+      "title": "Hybrid models",
+      "for": "Combining agent-based with discrete-event or system dynamics models.",
       "steps": [
         {
           "title": "Report each part of the model",
@@ -164,77 +316,36 @@
         {
           "title": "Describe the agent-based part",
           "mode": "do",
-          "optional": true,
           "picks": [
             [
               "SR-003",
               "A full description of the agent-based component."
             ]
-          ]
+          ],
+          "optional": true
         }
-      ]
-    },
-    {
-      "icon": "🏥",
-      "title": "A health or clinical journal",
-      "note": "Health guidelines do not cover how a simulation works, which is why step 2 is separate.",
-      "steps": [
-        {
-          "title": "Match the guideline to your study design",
-          "mode": "one",
-          "picks": [
-            [
-              "SR-084",
-              "Observational studies."
-            ],
-            [
-              "SR-091",
-              "Health economic evaluations, including model-based."
-            ],
-            [
-              "SR-081",
-              "Any other design, such as randomised trials."
-            ]
-          ]
-        },
-        {
-          "title": "Describe the simulation model",
-          "mode": "one",
-          "picks": [
-            [
-              "SR-003",
-              "For agent-based models."
-            ],
-            [
-              "SR-051",
-              "For discrete-event simulation (STRESS-DES) and other simulation types."
-            ]
-          ]
-        },
-        {
-          "title": "Share the model",
-          "mode": "do",
-          "optional": true,
-          "picks": [
-            [
-              "SR-074",
-              "Archive agent-based model code with a DOI."
-            ]
-          ]
-        }
-      ]
+      ],
+      "note": "STRESS has no hybrid-specific checklist, so step 1 asks you to complete each one that applies."
     },
     {
       "icon": "🤖",
-      "title": "ML or LLM agents in the model",
+      "group": "A particular kind of model",
+      "title": "LLM agents or machine learning in the model",
+      "for": "Language-model agents, or machine learning inside an agent-based model.",
       "steps": [
         {
-          "title": "Report the ML work",
+          "title": "Describe how the LLM agents behave",
           "mode": "do",
           "picks": [
             [
-              "SR-067",
-              "32-item checklist for ML-based research."
+              "SR-100",
+              "Prompts, memory, model versions and settings that decide LLM-agent behaviour; a 2026 preprint."
+            ]
+          ],
+          "extra": [
+            [
+              "SR-021",
+              "If you used conversational AI to build the model: use the GenAI-supported variant of EABSS."
             ]
           ]
         },
@@ -244,9 +355,28 @@
           "picks": [
             [
               "SR-003",
-              "The agent-based model around the ML component."
+              "The agent-based model around the ML or LLM component."
             ]
           ]
+        },
+        {
+          "title": "Report ML performance claims",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-067",
+              "If your claims rest on ML predictive performance; pure simulations do not qualify."
+            ],
+            [
+              "SR-090",
+              "Clinical prediction models built with regression or machine learning."
+            ],
+            [
+              "SR-101",
+              "Studies that develop or evaluate an LLM in healthcare."
+            ]
+          ],
+          "optional": true
         },
         {
           "title": "Document what you release",
@@ -259,12 +389,10 @@
             [
               "SR-062",
               "If you release a dataset."
-            ]
-          ],
-          "extra": [
+            ],
             [
-              "SR-021",
-              "If you used conversational AI to build the model: use the GenAI-supported variant of EABSS."
+              "SR-066",
+              "If you release an AI model or service with a declaration of conformity."
             ]
           ]
         }
@@ -272,8 +400,9 @@
     },
     {
       "icon": "🤝",
+      "group": "A particular kind of model",
       "title": "Participatory modelling with stakeholders",
-      "note": "Step 2 applies if you collected interview or focus group data.",
+      "for": "Building the model together with the people it is about.",
       "steps": [
         {
           "title": "Plan and document the process",
@@ -290,6 +419,21 @@
           ]
         },
         {
+          "title": "Turn qualitative data into model elements",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-026",
+              "Using ethnography: structure fieldwork data into model elements and outcome variables."
+            ],
+            [
+              "SR-031",
+              "When data are scarce: formalise expert knowledge as expected behaviours and combine it with data."
+            ]
+          ],
+          "optional": true
+        },
+        {
           "title": "Report the qualitative data",
           "mode": "one",
           "picks": [
@@ -301,7 +445,8 @@
               "SR-094",
               "Other qualitative designs."
             ]
-          ]
+          ],
+          "optional": true
         },
         {
           "title": "Describe the model",
@@ -313,12 +458,149 @@
             ]
           ]
         }
+      ],
+      "note": "Steps 2 and 3 apply if you collected interview, focus group or field data."
+    },
+    {
+      "icon": "🌍",
+      "group": "A particular kind of model",
+      "title": "Community protocols and repositories",
+      "for": "Taking part in a climate, agriculture or systems biology model comparison, or depositing a model in a field repository.",
+      "steps": [
+        {
+          "title": "Follow your field's protocol",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-078",
+              "Climate models. Effectively mandatory for CMIP and IPCC use."
+            ],
+            [
+              "SR-079",
+              "Climate-impact models across sectors; shared inputs and a central archive."
+            ],
+            [
+              "SR-080",
+              "Agricultural crop and economic models."
+            ],
+            [
+              "SR-058",
+              "Systems biology models: required for curated deposition in BioModels."
+            ]
+          ]
+        },
+        {
+          "title": "Describe your model",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-003",
+              "ODD 2020 also covers simulation models beyond ABMs."
+            ],
+            [
+              "SR-012",
+              "Documents the evidence behind an environmental model."
+            ]
+          ]
+        },
+        {
+          "title": "Describe the experiments",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-057",
+              "Minimum information for simulation experiments (systems biology)."
+            ],
+            [
+              "SR-041",
+              "Plan the runs systematically."
+            ]
+          ],
+          "optional": true
+        }
       ]
     },
     {
+      "icon": "🛡️",
+      "group": "A particular kind of model",
+      "title": "Regulation and risk assessment",
+      "for": "Your model will inform a regulatory decision, such as an environmental risk assessment.",
+      "steps": [
+        {
+          "title": "Follow the regulator's modelling guidance",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-039",
+              "EU guidance for pesticide risk assessment: a seven-step modelling cycle with every step documented."
+            ]
+          ]
+        },
+        {
+          "title": "Describe the model",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-003",
+              "Describe agent-based and other simulation models in a standard format."
+            ]
+          ]
+        },
+        {
+          "title": "Document the evidence",
+          "mode": "do",
+          "picks": [
+            [
+              "SR-012",
+              "The documentation format behind EFSA's good modelling practice."
+            ]
+          ]
+        }
+      ],
+      "note": "EFSA's opinion is specific to EU plant protection products. Check your own regulator's guidance first."
+    },
+    {
+      "icon": "🛠️",
+      "group": "A particular kind of model",
+      "title": "Engineering an agent system",
+      "for": "Designing a multi-agent software system, not running simulation experiments.",
+      "steps": [
+        {
+          "title": "Choose a design methodology",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-025",
+              "Organisations of interacting roles, at macro and micro level."
+            ],
+            [
+              "SR-032",
+              "BDI-style agents: goals, scenarios, plans and a design tool."
+            ],
+            [
+              "SR-033",
+              "Starts from stakeholder goals (i*) and keeps decisions traceable to them."
+            ],
+            [
+              "SR-034",
+              "Goal-driven: seven steps from requirements to deployment, with a tool."
+            ]
+          ],
+          "extra": [
+            [
+              "SR-035",
+              "Model-driven, with meta-models and a toolkit that generates code and documentation."
+            ]
+          ]
+        }
+      ],
+      "note": "These methodologies are for engineered systems. For a simulation study, use My first ABM paper."
+    },
+    {
       "icon": "🗂️",
+      "group": "Data",
       "title": "Input data and synthetic populations",
-      "note": "No standard for documenting synthetic populations was found, so step 3 points to the closest general guidance.",
+      "for": "Describing, mapping, generating or releasing the data behind a model.",
       "steps": [
         {
           "title": "Describe the source data",
@@ -331,6 +613,12 @@
             [
               "SR-069",
               "To record how raw data became model inputs."
+            ]
+          ],
+          "extra": [
+            [
+              "SR-028",
+              "For social-ecological systems: structure what data you need and how to gather it."
             ]
           ]
         },
@@ -357,12 +645,40 @@
               "Introductory guidance on making and releasing synthetic data."
             ]
           ]
+        },
+        {
+          "title": "Release the data",
+          "mode": "one",
+          "picks": [
+            [
+              "SR-062",
+              "A standard question set that dataset creators answer."
+            ],
+            [
+              "SR-064",
+              "Dataset documentation organised around what stakeholders ask."
+            ],
+            [
+              "SR-065",
+              "A machine-readable (JSON) form for open datasets; a preprint."
+            ]
+          ],
+          "optional": true,
+          "extra": [
+            [
+              "SR-071",
+              "Make data findable, accessible, interoperable and reusable."
+            ]
+          ]
         }
-      ]
+      ],
+      "note": "No standard for documenting synthetic populations was found, so step 3 points to the closest general guidance."
     },
     {
       "icon": "🔍",
-      "title": "Checking or replicating someone else’s model",
+      "group": "Reviewing and policy",
+      "title": "Checking or replicating someone else's model",
+      "for": "Reviewing a paper, or rebuilding a published model.",
       "steps": [
         {
           "title": "Read the description",
@@ -382,6 +698,16 @@
               "SR-012",
               "Shows what evidence the authors should supply."
             ]
+          ],
+          "extra": [
+            [
+              "SR-017",
+              "A yardstick for validation: input and output validation, sensitivity analysis."
+            ],
+            [
+              "SR-042",
+              "Process mining on the model's event logs."
+            ]
           ]
         },
         {
@@ -392,14 +718,21 @@
               "SR-014",
               "Compare two independently built models."
             ]
+          ],
+          "extra": [
+            [
+              "SR-077",
+              "Artefact badges: a model for what reproduced and replicated mean."
+            ]
           ]
         }
       ]
     },
     {
       "icon": "🏛️",
+      "group": "Reviewing and policy",
       "title": "Editor, funder or society writing a policy",
-      "note": "These are three models for the same job. Pick the closest to your community, then adapt it.",
+      "for": "Setting expectations for the authors or grantees you serve.",
       "steps": [
         {
           "title": "Choose a policy model",
@@ -418,8 +751,50 @@
               "Reviewed artefacts earn badges."
             ]
           ]
+        },
+        {
+          "title": "Point authors to reporting standards",
+          "mode": "each",
+          "picks": [
+            [
+              "SR-003",
+              "For agent-based models."
+            ],
+            [
+              "SR-051",
+              "For simulation studies in operations research and management."
+            ],
+            [
+              "SR-097",
+              "For psychology and behavioural science."
+            ],
+            [
+              "SR-081",
+              "For health designs: lists the guideline for each."
+            ]
+          ]
+        },
+        {
+          "title": "Ask for shared software and data",
+          "mode": "each",
+          "picks": [
+            [
+              "SR-072",
+              "Research software."
+            ],
+            [
+              "SR-071",
+              "Data."
+            ],
+            [
+              "SR-074",
+              "Agent-based model code, with optional peer review."
+            ]
+          ],
+          "optional": true
         }
-      ]
+      ],
+      "note": "The three policy models in step 1 do the same job. Pick the closest to your community, then adapt it."
     }
   ],
   "jobs": [
@@ -441,8 +816,8 @@
           "For operations research or management venues."
         ],
         [
-          "SR-067",
-          "If ML is part of the model."
+          "SR-055",
+          "For simulation-based social science."
         ]
       ]
     },
@@ -466,6 +841,29 @@
         [
           "SR-014",
           "Compare two independent implementations."
+        ]
+      ]
+    },
+    {
+      "title": "Report an AI or machine-learning component",
+      "ask": "A model learns, predicts or generates text inside your study.",
+      "mode": "one",
+      "picks": [
+        [
+          "SR-100",
+          "LLM agents inside a simulation."
+        ],
+        [
+          "SR-067",
+          "ML-based science, when claims rest on predictive performance."
+        ],
+        [
+          "SR-090",
+          "Clinical prediction models."
+        ],
+        [
+          "SR-101",
+          "LLM studies in healthcare."
         ]
       ]
     },
@@ -527,6 +925,40 @@
       ]
     },
     {
+      "title": "Document a dataset",
+      "ask": "Tell users what a dataset contains and how it was made.",
+      "mode": "one",
+      "picks": [
+        [
+          "SR-062",
+          "A standard question set."
+        ],
+        [
+          "SR-064",
+          "Organised around what stakeholders ask."
+        ],
+        [
+          "SR-065",
+          "Machine-readable (JSON); a preprint."
+        ]
+      ]
+    },
+    {
+      "title": "Document a trained model or AI service",
+      "ask": "Say what a model is for and how it performs.",
+      "mode": "one",
+      "picks": [
+        [
+          "SR-063",
+          "A short report on intended use and performance."
+        ],
+        [
+          "SR-066",
+          "A supplier's declaration of conformity for an AI service."
+        ]
+      ]
+    },
+    {
       "title": "Archive and share",
       "ask": "Make what you release reusable and citable.",
       "mode": "each",
@@ -542,6 +974,10 @@
         [
           "SR-071",
           "Data."
+        ],
+        [
+          "SR-076",
+          "Habits for reproducible analyses."
         ]
       ]
     },
@@ -557,6 +993,10 @@
         [
           "SR-077",
           "ACM venues: artefact badges."
+        ],
+        [
+          "SR-073",
+          "Journals adopting TOP: openness statement."
         ],
         [
           "SR-081",
