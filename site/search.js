@@ -51,8 +51,45 @@ function kwScore(r,terms){
   return {s, all, hit:[...hit]};
 }
 
+// ---- explicit logic: "exact phrase", x AND y, x OR y (operators in capitals; AND is read before OR; no brackets) ----
+const QUOTED = /["“”]([^"“”]*)["“”]/;
+const isBool = q => QUOTED.test(q) || /\b(AND|OR)\b/.test(q);
+function phraseSrc(p){ const w=p.toLowerCase().match(/[a-z0-9+]+/g); return w?w.map(t=>t.replace(/\+/g,'\\+')).join('[^a-z0-9]+')+'(?:e?s)?(?![a-z0-9])':''; }
+// -> OR-groups, each a list of parts that must all match
+function parseBool(q){
+  const groups=[[]], add=a=>groups[groups.length-1].push(a);
+  const words=t=>{ const x=parse(t); x.f.forEach(f=>add({f,l:f.l})); x.terms.forEach(w=>add({w,l:w})); };
+  q.split(/(["“”][^"“”]*["“”])/).forEach(part=>{
+    const m=part.match(QUOTED);
+    if(m){ const src=phraseSrc(m[1]); if(/^\s*sr[\s_-]?\d+\s*$/i.test(m[1])) words(m[1]); else if(src) add({re:new RegExp('\\b'+src),p:m[1].trim(),l:'“'+m[1].trim()+'”'}); return; }
+    part.split(/\b(AND|OR)\b/).forEach(t=>{ if(t==='OR') groups.push([]); else if(t!=='AND') words(t.replace(/["“”]/g,' ')); });
+  });
+  return groups.filter(g=>g.length);
+}
+function matchPart(r,a){
+  if(a.f) return {ok:pass(r,{f:[a.f]}), s:0, hit:[]};
+  if(a.w){ const k=kwScore(r,[a.w]); return {ok:k.all, s:k.s, hit:k.hit}; }
+  const found=FIELDS.filter(([k])=>a.re.test(r._f[k]));
+  return {ok:found.length>0, s:Math.max(0,...found.map(f=>f[1])), hit:found.map(f=>f[2])};
+}
+// Strict matching: no semantic or partial matches. A record matching several OR-groups ranks higher.
+function rankBool(q,records,filter){
+  const groups=parseBool(q), parts=groups.flat();
+  const x={bool:true, f:[], groups:groups.map(g=>g.map(a=>a.l)), terms:parts.filter(a=>!a.f).map(a=>a.w||a.p)};
+  const res=[];
+  records.filter(r=>!filter||filter(r)).forEach(r=>{
+    let ok=!groups.length, s=0; const hit=new Set();
+    groups.forEach(g=>{ const m=g.map(a=>matchPart(r,a)); if(m.every(o=>o.ok)){ ok=true; m.forEach(o=>{ s+=o.s; o.hit.forEach(h=>hit.add(h)); }); } });
+    if(ok) res.push({r, s, hit:[...hit], via:hit.size?'keyword':''});
+  });
+  const max=Math.max(1e-9,...res.map(o=>o.s)); res.forEach(o=>o.s/=max);
+  res.sort((a,b)=>b.s-a.s||b.r.cn-a.r.cn);
+  return {x, relaxed:false, results:res};
+}
+
 // rank(query, records, {meta, qvec, filter}) -> {x, relaxed, results:[{r, s, hit, via}]}
 function rank(q, records, o={}){
+  if(isBool(q)) return rankBool(q,records,o.filter);
   const meta=o.meta||{}, x=parse(q);
   const rows=records.filter(r=>pass(r,x)&&(!o.filter||o.filter(r)));
   if(!x.terms.length) return {x, relaxed:false, results:rows.map(r=>({r,s:0,hit:[],via:''}))};
@@ -71,4 +108,4 @@ function rank(q, records, o={}){
   res.sort((a,b)=>b.s-a.s||b.r.cn-a.r.cn);
   return {x, relaxed, results:res};
 }
-if(typeof module!=='undefined') module.exports={stem,tokenize,docText,prepare,embedLSA,cosine,parse,rank};
+if(typeof module!=='undefined') module.exports={stem,tokenize,docText,prepare,embedLSA,cosine,parse,parseBool,phraseSrc,rank};

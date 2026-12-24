@@ -13,9 +13,13 @@ TEXT_COLS = ['Short Name', 'Full Name', 'Description', 'Reference (full)', 'Expl
 def check_guidance(known, text=None):
     """Every SR-### mentioned in data/guidance.json must exist in the register."""
     text = GUIDANCE.read_text(encoding='utf-8') if text is None else text
-    out = [('error', ref, 'guidance.json refers to an unknown entry') for ref in sorted(set(re.findall(r'"(SR-\d{3})"', text)) - known)]
+    out = [('error', ref, 'guidance.json refers to an unknown entry') for ref in sorted(set(re.findall(r'"(SR-\d{3})"', re.sub(r'"retired"\s*:\s*"SR-\d{3}"', '', text))) - known)]
     try: g = json.loads(text)
     except ValueError: return out
+    res = g.get('resources', []) if isinstance(g, dict) else []
+    keys = {'res:' + s['key'] for s in res}
+    out += [('error', ref, 'guidance.json refers to an unknown resource') for ref in sorted(set(re.findall(r'"(res:\w+)"', text)) - keys)]
+    out += [('error', s['retired'], 'retired ID must not be reused') for s in res if s.get('retired') in known]
     for r in (g.get('routes', []) if isinstance(g, dict) else []):  # keep the page short enough to follow
         if len(r['steps']) > 4: out.append(('warning', r['title'], 'guidance.json: route has more than 4 steps'))
         for st in r['steps']:
@@ -48,12 +52,13 @@ def validate(path=DATA):
             if not (r.get(c) or '').strip(): add('error', i, f'empty required field: {c}')
         y = (r.get('Year (first pub.)') or '').strip()
         if not (y.isdigit() and 1950 <= int(y) <= this_year + 1): add('error', i, f'implausible year: {y!r}')
-        for c in ('Primary Function', 'Primary Domain'):
+        for c in ('Primary Function', 'Primary Domain', 'Entry Type'):
             v = (r.get(c) or '').strip()
             if v and v not in VOCAB[c]: add('error', i, f'{c} {v!r} not in data/vocab.json')
         for c, prefixes in VOCAB['prefixes'].items():
             v = (r.get(c) or '').strip()
             if v and not v.startswith(tuple(prefixes)): add('error', i, f'{c} must start with one of {prefixes}; got {v[:40]!r}')
+        if len((r.get('Current Version Label') or '').strip()) > 40: add('warning', i, 'Current Version Label is longer than 40 characters')
         g = (r.get('Asks about GenAI use') or '').strip()
         if g.startswith('Partial') and not g[len('Partial'):].strip(' :;,.()'): add('error', i, "Asks about GenAI use: 'Partial' must say which item or component")
         for c in TEXT_COLS:

@@ -73,26 +73,26 @@ test('guidance routes are short, ordered and every step declares how to choose',
   const ctx = vm.createContext({ BY: Object.fromEntries(D.map(r => [r.id, r])) });
   vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8'), ctx);
   const html = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';renderHelp', ctx)(g);
-  assert.ok(html.includes('Choose one') && html.includes('Do in this order') && html.includes('not yet independently verified'));
+  assert.ok(html.includes('Choose one') && html.includes('Do in this order'));
   const seps = g.routes.flatMap(r => r.steps).filter(x => x.mode === 'one').reduce((n, x) => n + x.picks.length - 1, 0) + g.jobs.filter(x => x.mode === 'one').reduce((n, x) => n + x.picks.length - 1, 0);
   assert.equal((html.match(/class="or"/g) || []).length, seps);  // alternatives are visibly separated by "or"
-  assert.equal((html.match(/class="why"/g) || []).length, (html.match(/class="op"/g) || []).length);  // every option carries its own description
+  assert.equal((html.match(/class="why"/g) || []).length, (html.match(/class="op( res)?"/g) || []).length);  // every option carries its own description
 });
 
 test('card: primary link in the header, calm unverified note, no placeholder box', () => {
   const ctx = vm.createContext({ D, BY: Object.fromEntries(D.map(r => [r.id, r])) });
   const card = vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8') + ';card', ctx);
   for (const r of D) {
-    const h = card(r);
-    assert.ok(h.indexOf('Open the standard') < h.indexOf('class="cb"') || !r.url, r.id);   // action sits in the header, above the body
+    const h = card(r), word = r.kind === 'Guideline' ? 'guideline' : 'standard';
+    assert.ok(h.indexOf(`Open the ${word}`) < h.indexOf('class="cb"') || !r.url, r.id);   // action sits in the header, above the body
     assert.ok(!h.includes('Placeholder'), `${r.id} shows the TODO placeholder`);
     assert.ok(!h.includes('class="bd Voluntary"'), `${r.id} shows a Voluntary badge`);
     assert.equal(h.includes('class="bd Required"') || h.includes('class="bd Encouraged"'), r.b === 'Required' || r.b === 'Encouraged', r.id);
-    assert.ok(h.includes('Related standards') === (/SR-\d{3}/.test(r.rel) || h.includes('Similar')), r.id);
-    assert.ok(!h.includes('More like this') && !/<p>[^<]*SR-\d{3}/.test(h.split('Related standards')[1] || ''), `${r.id} shows raw IDs in the related text`);
+    assert.ok(h.includes('Related entries') === (/SR-\d{3}|CoMSES Net|EQUATOR Network/.test(r.rel) || h.includes('Similar')), r.id);
+    assert.ok(!h.includes('More like this') && !/<p>[^<]*SR-\d{3}/.test(h.split('Related entries')[1] || ''), `${r.id} shows raw IDs in the related text`);
     assert.ok(h.indexOf('More details') > 0 && h.indexOf('More details') < h.indexOf('Method focus') && h.indexOf('Key facts') < h.indexOf('More details'), r.id);
-    assert.ok(!/(\S+) \(\1\)/.test((h.split('Related standards')[1] || '').split('</p>')[0]), `${r.id} repeats a name in the related text`);
-    assert.ok(h.includes('How to cite this standard') && h.includes('data-copyref'), r.id);
+    assert.ok(!/(\S+) \(\1\)/.test((h.split('Related entries')[1] || '').split('</p>')[0]), `${r.id} repeats a name in the related text`);
+    assert.ok(h.includes(`How to cite this ${word}`) && h.includes('data-copyref'), r.id);
     if (r.v === 'Unverified') assert.ok(h.includes('Not independently verified yet') && !h.includes('⚠'), r.id);
   }
 });
@@ -121,7 +121,7 @@ test('about dialog: maintainer, licence, citation note and honest verification c
   for (const f of ['site/card.js', 'site/config.js', 'site/about.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   const unv = D.filter(r => r.v !== 'Verified').length;
   const h = vm.runInContext('renderAbout', ctx)({ count: D.length, unverified: unv, built: '2026-12-05' });
-  for (const s of ['Peer-Olaf Siebers', 'data-reveal', 'creativecommons.org/licenses/by/4.0/legalcode', 'CC BY 4.0', 'Google Scholar does not allow scraping', 'unverified prototype', 'What is included', 'Method paper', `${unv} of ${D.length} entries`, '(2026)']) assert.ok(h.includes(s), s);
+  for (const s of ['Peer-Olaf Siebers', 'data-reveal', 'creativecommons.org/licenses/by/4.0/legalcode', 'CC BY 4.0', 'Google Scholar does not allow scraping', 'unverified prototype', 'What is included', 'Advice papers, method papers and tools', 'point by point', `${unv} of ${D.length} entries`, '(2026)']) assert.ok(h.includes(s), s);
   assert.ok(!/undefined|NaN/.test(h));
   assert.ok(!h.includes(ADDR), 'address must not be in the initial About HTML');
   const el = { outerHTML: '' }; vm.runInContext('revealEmail', ctx)(el); assert.equal(el.outerHTML, `<a href="mailto:${ADDR}">${ADDR}</a>`);
@@ -169,7 +169,7 @@ test('merged entries keep every version and use case; retired IDs are gone', () 
   }
   assert.ok(by['SR-021'].desc.includes('GenAI') && by['SR-021'].ref.includes('GenAI variant:'));
   assert.ok(by['SR-021'].usecases.split('\n').some(l => l.startsWith('GenAI variant')));
-  for (const i of ['SR-001', 'SR-002', 'SR-022', 'SR-043', 'SR-052', 'SR-053', 'SR-054', 'SR-056', 'SR-082']) assert.ok(!by[i], i + ' should be retired');
+  for (const i of ['SR-001', 'SR-002', 'SR-022', 'SR-043', 'SR-052', 'SR-053', 'SR-054', 'SR-056', 'SR-074', 'SR-081', 'SR-082']) assert.ok(!by[i], i + ' should be retired');
 });
 test('new topics are searchable: hybrid, synthetic population, qualitative interviews, agent-oriented methodologies', () => {
   assert.ok(['SR-036', 'SR-037'].every(i => ids('hybrid').includes(i)));
@@ -227,3 +227,51 @@ test('help tab: no standard is hidden, and the venue table lists every required 
   assert.ok(core.length <= full.length && !/If it applies:/.test(core) && !/optional\)/.test(core), 'essentials drops optional steps and extras');
 });
 
+test('help tab: suggestions notice, plain-word verification, current versions, and unfolding cards', () => {
+  const ctx = vm.createContext({ BY: Object.fromEntries(D.map(r => [r.id, r])) });
+  vm.runInContext(fs.readFileSync(path.join(root, 'site/card.js'), 'utf8'), ctx);
+  const html = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';renderHelp', ctx)(data.guidance);
+  assert.ok(html.includes('suggestions, not approved pathways'), 'states that the routes are suggestions');
+  assert.equal((html.match(/class="callout"/g) || []).length, 1, 'one combined notice');
+  assert.ok(html.includes('Not yet verified') && html.includes('✓ Verified') && !html.includes('class="vd'), 'verification is shown in words, not dots');
+  const odd = html.slice(html.indexOf('data-id="SR-003"'), html.indexOf('data-id="SR-003"') + 600);
+  assert.ok(odd.includes('2020 version') && !odd.includes('2006'), 'ODD is shown at its current version');
+  const domains = new Set(D.filter(r => r.b === 'Required' || r.b === 'Encouraged').map(r => r.dom));
+  assert.equal((html.match(/<details class="rt rp">/g) || []).length, data.guidance.routes.length, 'one unfolding card per route');
+  assert.equal((html.match(/<details class="rt vp">/g) || []).length, domains.size, 'one unfolding card per field');
+  assert.ok(!/<details[^>]*\sopen/.test(html), 'everything starts folded');
+  assert.ok((html.match(/<summary>[\s\S]*?<\/summary>/g) || []).every(x => !/class="(md|bd)\b/.test(x)), 'no badges on folded cards');
+});
+
+
+test('search logic: "exact phrase", AND, OR (AND is read before OR)', () => {
+  const set = q => new Set(ids(q)), has = (r, re) => re.test(Object.values(r._f).join(' | '));
+  const a = set('ethnographic AND qualitative'), o = set('ethnographic OR hybrid');
+  assert.ok(a.size > 0 && [...a].every(i => set('ethnographic').has(i) && set('qualitative').has(i)));
+  assert.ok([...set('ethnographic'), ...set('hybrid')].every(i => o.has(i)), 'OR keeps everything either word finds');
+  for (const i of set('hybrid')) assert.ok(set('hybrid OR zzzqqq').has(i), i);
+  assert.equal(ids('hybrid AND zzzqqq').length, 0, 'no partial or semantic fallback');
+  const p = S.rank('"data use"', D, { meta }).results;
+  assert.ok(p.length > 0 && p.every(x => has(x.r, /\bdata[^a-z0-9]+uses?\b/)));
+  assert.equal(ids('“data use”').length, p.length, 'curly quotes from phone keyboards work');
+  assert.equal(ids('"use data zzz"').length, 0);
+  assert.ok(S.rank('mandatory OR voluntary', D, { meta }).results.every(x => ['Required', 'Voluntary'].includes(x.r.b)));
+  assert.ok(set('mandatory OR voluntary').size > set('mandatory AND health').size);
+  assert.deepEqual(S.parseBool('a1 b1 OR c1').map(g => g.map(x => x.l)), [['a1', 'b1'], ['c1']]);
+  assert.ok(ids('hybrid OR').includes('SR-036'), 'a half-typed query does not fail');
+});
+
+test('every entry has a type, which is not turned into an automatic search filter', () => {
+  assert.ok(D.every(r => r.kind === 'Standard' || r.kind === 'Guideline'));
+  assert.deepEqual(S.parse('standard guideline').f, []);
+});
+
+test('repositories and libraries: no card, listed in their own section and linked from routes', () => {
+  assert.deepEqual(data.guidance.resources.map(x => x.retired).filter(Boolean), ['SR-074', 'SR-081']);
+  const ctx = vm.createContext({ BY: Object.fromEntries(D.map(r => [r.id, r])), esc: String });
+  const help = vm.runInContext(fs.readFileSync(path.join(root, 'site/help.js'), 'utf8') + ';({renderHelp, helpChecklist})', ctx);
+  const html = help.renderHelp(data.guidance);
+  for (const x of data.guidance.resources) assert.ok(html.includes(`id="res-${x.key}"`) && html.includes(x.url), x.key);
+  for (const k of ['comses', 'equator']) assert.ok(html.includes(`data-go="res-${k}"`), k);
+  assert.ok(help.helpChecklist(data.guidance, 0, false, 'u').includes('CoMSES Net - '));
+});

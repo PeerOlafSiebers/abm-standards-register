@@ -5,7 +5,7 @@ from validate import validate
 def row(**over):
     base = {h: 'x' for h in COLS}
     base.update({'ID': 'SR-001', 'Short Name': 'A', 'Year (first pub.)': '2020', 'Primary Function': 'Describe model',
-                 'Primary Domain': 'Ecology', 'Binding Status': 'Voluntary', 'Verification Status': 'Verified 2026-01-01',
+                 'Primary Domain': 'Ecology', 'Entry Type': 'Standard', 'Binding Status': 'Voluntary', 'Verification Status': 'Verified 2026-01-01',
                  'Machine-Readable': 'No', 'Asks about GenAI use': 'No',
                  'Canonical Resource URL': 'https://doi.org/10.1/x', 'Citations (count)': '5',
                  'Relationship to Other Entries': 'Extends SR-002', 'Reference (full)': 'A (2020). https://doi.org/10.1/x'})
@@ -116,4 +116,8 @@ def test_na_citation_count_is_deliberate_but_blank_still_warns(tmp_path):
 def test_partial_genai_must_name_the_item_or_component(tmp_path):
     for bare in ('Partial', 'Partial ()', 'Partial: '):
         assert any("'Partial' must say" in m for m in errors(tmp_path, pair(**{'Asks about GenAI use': bare}))), bare
+
+def test_long_current_version_label_warns(tmp_path):
+    assert any('Current Version Label' in m for m in warnings(tmp_path, pair(**{'Current Version Label': 'x' * 41})))
+    assert not any('Current Version Label' in m for m in warnings(tmp_path, pair(**{'Current Version Label': '2020 version'})))
 

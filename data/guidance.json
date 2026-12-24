@@ -1,4 +1,46 @@
 {
+  "resources": [
+    {
+      "key": "comses",
+      "retired": "SR-074",
+      "short": "CoMSES Net",
+      "name": "CoMSES Net Computational Model Library (formerly OpenABM)",
+      "url": "https://www.comses.net/codebases/",
+      "text": "Deposit your model code and documentation here, in versioned releases. Peer review is optional; a model that passes it gets a badge and a DOI.",
+      "note": "JASSS asks authors to upload model documentation and code to it.",
+      "terms": [
+        "comses",
+        "openabm",
+        "deposit",
+        "repository"
+      ]
+    },
+    {
+      "key": "equator",
+      "retired": "SR-081",
+      "short": "EQUATOR Network",
+      "name": "A searchable library of more than 700 reporting guidelines",
+      "url": "https://www.equator-network.org/",
+      "text": "Find the reporting guideline for your study type, mainly in health research.",
+      "note": "Simulation modelling is barely covered, apart from guidelines such as CHEERS for economic evaluations.",
+      "terms": [
+        "equator"
+      ]
+    },
+    {
+      "key": "omf",
+      "short": "Open Modeling Foundation",
+      "name": "An alliance of modelling organisations (OMF)",
+      "url": "https://www.openmodelingfoundation.org/",
+      "text": "Find community standards for making model code accessible, documented and reusable.",
+      "note": "Nothing is deposited here. The standards are revised over time, so check the current version.",
+      "terms": [
+        "omf",
+        "open modeling foundation",
+        "open modelling foundation"
+      ]
+    }
+  ],
   "rules": [
     "Check your venue first. If a journal, funder or regulator requires a standard, that choice is already made.",
     "Each step is one job. Where a step says Choose one, the options do the same job: pick one, not all of them.",
@@ -64,8 +106,8 @@
           "mode": "do",
           "picks": [
             [
-              "SR-074",
-              "Archive the model with a DOI and a version; peer review is optional."
+              "res:comses",
+              "Archive the model as a versioned release; for a DOI, request peer review."
             ]
           ],
           "extra": [
@@ -246,7 +288,7 @@
               "If you evaluate a large language model: adds items to TRIPOD+AI."
             ],
             [
-              "SR-081",
+              "res:equator",
               "Any other design, such as randomised trials: finds the right guideline."
             ]
           ]
@@ -274,7 +316,7 @@
           "mode": "do",
           "picks": [
             [
-              "SR-074",
+              "res:comses",
               "Archive agent-based model code with a DOI."
             ]
           ],
@@ -769,7 +811,7 @@
               "For psychology and behavioural science."
             ],
             [
-              "SR-081",
+              "res:equator",
               "For health designs: lists the guideline for each."
             ]
           ]
@@ -787,7 +829,7 @@
               "Data."
             ],
             [
-              "SR-074",
+              "res:comses",
               "Agent-based model code, with optional peer review."
             ]
           ],
@@ -964,8 +1006,8 @@
       "mode": "each",
       "picks": [
         [
-          "SR-074",
-          "Model code, with a DOI."
+          "res:comses",
+          "Model code; a DOI follows peer review."
         ],
         [
           "SR-072",
@@ -999,7 +1041,7 @@
           "Journals adopting TOP: openness statement."
         ],
         [
-          "SR-081",
+          "res:equator",
           "Health journals: find the guideline."
         ]
       ]

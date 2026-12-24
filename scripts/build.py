@@ -101,6 +101,10 @@ def build(out='dist', backend='lsa', single=None, csv_path=DATA):
     for r in records:
         (out / 'standards' / r['id']).mkdir(parents=True, exist_ok=True)
         (out / 'standards' / r['id'] / 'index.html').write_text(stub(r), encoding='utf-8')
+    for s in json.loads(GUIDANCE.read_text(encoding='utf-8')).get('resources', []):  # old links to retired cards
+        if 'retired' not in s: continue
+        (out / 'standards' / s['retired']).mkdir(parents=True, exist_ok=True)
+        (out / 'standards' / s['retired'] / 'index.html').write_text(stub({'id': s['retired'], 'short': s['short'], 'desc': s['text']}), encoding='utf-8')
     if single: single_file(data_json, single)
     return meta
 

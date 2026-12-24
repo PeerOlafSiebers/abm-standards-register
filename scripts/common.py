@@ -10,7 +10,8 @@ VOCAB = json.loads((ROOT / 'data' / 'vocab.json').read_text(encoding='utf-8'))
 # CSV header -> JSON key used by the site
 COLS = {
     'ID': 'id', 'Short Name': 'short', 'Full Name': 'name', 'Year (first pub.)': 'year',
-    'Latest Version / Update': 'ver', 'Description': 'desc', 'Artefact Type': 'type',
+    'Latest Version / Update': 'ver', 'Current Version Label': 'cv', 'Description': 'desc', 'Artefact Type': 'type',
+    'Entry Type': 'kind',
     'Primary Function': 'fn', 'Primary Domain': 'dom', 'Other Domains': 'other',
     'Method Focus': 'method', 'Lifecycle Coverage': 'life',
     'Explicit Exclusions / Scope Limits': 'excl', 'Data Type Addressed': 'data',
@@ -20,7 +21,7 @@ COLS = {
     'Verification Status': 'vs', 'Reference (full)': 'ref',
     'TODO: Real World Use Case Examples (2-3 references)': 'usecases',
 }
-REQUIRED = ['ID', 'Short Name', 'Full Name', 'Year (first pub.)', 'Description', 'Artefact Type',
+REQUIRED = ['ID', 'Short Name', 'Full Name', 'Year (first pub.)', 'Description', 'Artefact Type', 'Entry Type',
             'Primary Function', 'Primary Domain', 'Binding Status', 'Verification Status',
             'Provenance', 'Reference (full)']
 
